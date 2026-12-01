@@ -1,25 +1,11 @@
+# Artemis Core
 
-Installation information
-=======
+Artemis Core is a standalone NeoForge mod for Minecraft 1.21.1. It provides shared model shape and world generation utilities.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+## Build
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+Use JDK 21 and run `.gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. The JAR is written to `build/libs/`.
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Development runs
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
-
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+Use the Gradle wrapper with `runClient` to launch Minecraft or `runServer` to start a dedicated server. The runs use `run/client/` and `run/server/` respectively.
