@@ -1,0 +1,24 @@
+{
+  "name": "book.artemiscore_example.entry.strawberries",
+  "category": "artemiscore_example:farming",
+  "icon": "floraexpansion:strawberry",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.strawberries.1.title",
+      "text": "book.artemiscore_example.entry.strawberries.1.text",
+      "item": "floraexpansion:strawberry"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.strawberries.2.title",
+      "entries": [
+        "artemiscore_example:basket",
+        "artemiscore_example:baking",
+        "artemiscore_example:jams",
+        "artemiscore_example:juices"
+      ]
+    }
+  ]
+}

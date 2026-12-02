@@ -1,0 +1,26 @@
+{
+  "name": "book.artemiscore_example.entry.salt_caves",
+  "category": "artemiscore_example:salt",
+  "icon": "floraexpansion:crystalline_salt",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.salt_caves.1.title",
+      "text": "book.artemiscore_example.entry.salt_caves.1.text",
+      "item": "floraexpansion:crystalline_salt"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.salt_caves.2.title",
+      "text": "Look in new chunks at Dripstone Caves depths for lichen, brine, crust, and spikes. Listen for cave sounds and watch for pale mist. Mineshafts, trial chambers, ruined portals, and strongholds can generate here. With commands enabled, click $(underline)$(cmd:locate biome floraexpansion:salt_caves)Locate Salt Caves$().",
+      "entries": [
+        "artemiscore_example:salt_water",
+        "artemiscore_example:calcite_ores",
+        "artemiscore_example:salt_building",
+        "artemiscore_example:salt_deposits"
+      ]
+    }
+  ],
+  "text_scale": 0.95
+}

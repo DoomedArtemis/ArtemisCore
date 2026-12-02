@@ -1,0 +1,23 @@
+{
+  "name": "book.artemiscore_example.entry.litter",
+  "category": "artemiscore_example:foraging",
+  "icon": "floraexpansion:needle_litter",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.litter.1.title",
+      "text": "book.artemiscore_example.entry.litter.1.text",
+      "item": "floraexpansion:needle_litter"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.litter.2.title",
+      "text": "book.artemiscore_example.entry.litter.2.text",
+      "entries": [
+        "artemiscore_example:spruce_cones",
+        "artemiscore_example:twig_ladder"
+      ]
+    }
+  ]
+}

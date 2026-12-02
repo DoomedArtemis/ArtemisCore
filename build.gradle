@@ -18,34 +18,82 @@ tasks.named('wrapper', Wrapper).configure {
 
 repositories {
     mavenCentral()
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+    maven {
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    exampleBook {
+        compileClasspath += main.output
+    }
+}
+
+def floraExpansionDevMod = configurations.create('floraExpansionDevMod') {
+    canBeConsumed = false
+    transitive = false
+}
+
+def jeiVersion = '19.25.0.322'
+def floraExpansion = 'curse.maven:flora-expansion-1492133:9428346'
+
+def installClientExampleMods = tasks.register('installClientExampleMods', Copy) {
+    from(floraExpansionDevMod) {
+        rename { 'flora-expansion-dev.jar' }
+    }
+    into(layout.projectDirectory.dir('run/client/mods'))
+}
+
 neoForge {
     version = neo_version
+    addModdingDependenciesTo(sourceSets.exampleBook)
 
     parchment {
         minecraftVersion = parchment_minecraft_version
         mappingsVersion = parchment_mappings_version
     }
 
+    mods {
+        artemiscore {
+            sourceSet(sourceSets.main)
+        }
+        artemiscore_example {
+            sourceSet(sourceSets.exampleBook)
+        }
+    }
+
     runs {
         client {
             client()
+            loadedMods = [mods.artemiscore, mods.artemiscore_example]
+            taskBefore(installClientExampleMods)
         }
 
         server {
             server()
+            loadedMods = [mods.artemiscore]
             programArgument '--nogui'
         }
 
         gameTestServer {
             type = 'gameTestServer'
+            loadedMods = [mods.artemiscore]
         }
 
         data {
             data()
+            loadedMods = [mods.artemiscore]
             programArguments.addAll '--mod', 'artemiscore',
                     '--all',
                     '--output', file('src/generated/resources').absolutePath,
@@ -59,12 +107,13 @@ neoForge {
             logLevel = org.slf4j.event.Level.INFO
         }
     }
+}
 
-    mods {
-        artemiscore {
-            sourceSet(sourceSets.main)
-        }
-    }
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jeiVersion}"
+    // Flora Expansion 0.5 for NeoForge 1.21.1. The adapter only loads when Flora Expansion is present.
+    compileOnly floraExpansion
+    add(floraExpansionDevMod.name, floraExpansion)
 }
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
@@ -88,6 +137,12 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching('META-INF/neoforge.mods.toml') {
         expand metadata
     }
+}
+
+tasks.named('jar', Jar).configure {
+    // The Java plugin packages main.output. Keep the example mod specific to runClient.
+    exclude 'de/artemis/artemiscore/example/**', 'assets/artemiscore_example/**', 'data/artemiscore_example/**'
+    from('LICENSE')
 }
 
 publishing {

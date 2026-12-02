@@ -1,0 +1,20 @@
+{
+  "book.artemiscore.no_world": "Recipes aren't available outside a world.",
+  "book.artemiscore.unknown_recipe": "Unknown recipe: %s",
+  "book.artemiscore.missing": "No guide book is registered for %s",
+  "book.artemiscore.contents": "Contents",
+  "book.artemiscore.all_entries": "All Entries",
+  "book.artemiscore.page_count": "%s / %s",
+  "book.artemiscore.grinding_turns": "Crank turns: %s",
+  "book.artemiscore.search": "Search the book",
+  "book.artemiscore.search_results": "Search Results",
+  "book.artemiscore.search_empty": "No matching entries.",
+  "book.artemiscore.pin_page": "Bookmark page %s",
+  "book.artemiscore.unpin_page": "Remove bookmark from page %s",
+  "book.artemiscore.bookmark_tab": "%s, page %s\nRight-click to remove",
+  "book.artemiscore.bookmarks_save_failed": "Could not save your guidebook bookmarks.",
+  "book.artemiscore.secret": "???",
+  "book.artemiscore.locked_hint": "Unlocks after: %s",
+  "book.artemiscore.entry_link_open": "Open %s",
+  "book.artemiscore.entry_link_unavailable": "Entry unavailable"
+}

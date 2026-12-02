@@ -1,0 +1,628 @@
+{
+  "name": "book.artemiscore_example.entry.advancements",
+  "category": "artemiscore_example:progress",
+  "icon": "minecraft:writable_book",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.1.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Check your progress in the Flora Expansion advancement tab.\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.root.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.root.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.foraging.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.foraging.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.pebbles.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.pebbles.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.skipping_stones.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.skipping_stones.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.2.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.fruit.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.fruit.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.orchard.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.orchard.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.flax.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.flax.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.thread.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.thread.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.3.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.fabric.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.fabric.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.linen.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.linen.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.basket.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.basket.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.basket_harvest.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.basket_harvest.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.4.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.crate.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.crate.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.tie_crate.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.tie_crate.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.wooden_bucket.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.wooden_bucket.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.wooden_passenger.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.wooden_passenger.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.5.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.toasted_nuts.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.toasted_nuts.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.trail_mix.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.trail_mix.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.baking.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.baking.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.jam.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.jam.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.6.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.all_jams.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.all_jams.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.all_juices.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.all_juices.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.desert.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.desert.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cactus_wood.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cactus_wood.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.7.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.cactus_boat.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cactus_boat.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.spiked_armor.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.spiked_armor.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_caves.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_caves.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.brine.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.brine.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.8.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.raw_salt.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.raw_salt.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.brush_salt.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.brush_salt.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_find.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_find.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_spike.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_spike.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.9.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.glasswort.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.glasswort.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cave_music.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cave_music.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.grind_salt.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.grind_salt.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salting_tub.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salting_tub.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.advancements.10.title",
+      "text": [
+        {
+          "text": ""
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_food.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salt_food.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cured_food.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.cured_food.description"
+        },
+        {
+          "text": "\n\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salted_glasswort.title",
+          "bold": true,
+          "color": "#2f4a2b"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.floraexpansion.salted_glasswort.description"
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.advancements.11.title",
+      "entries": [
+        "artemiscore_example:pebbles",
+        "artemiscore_example:basket",
+        "artemiscore_example:juices",
+        "artemiscore_example:salt_deposits",
+        "artemiscore_example:curing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "name": "book.artemiscore_example.entry.trade_roaming",
+  "category": "artemiscore_example:markets",
+  "icon": "minecraft:emerald",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade_roaming.1.title",
+      "text": "book.artemiscore_example.entry.trade_roaming.1.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:blueberries",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:strawberry",
+            "count": 3
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:prickly_pear",
+            "count": 3
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 5
+          },
+          "result": {
+            "id": "floraexpansion:apple_core",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 5
+          },
+          "result": {
+            "id": "floraexpansion:cherry_pit",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade_roaming.2.title",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:desert_moss",
+            "count": 2
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:small_cactus",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:giant_cactus_shoot",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:flax_seeds",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:salt",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade_roaming.3.title",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:blueberry_jam",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:strawberry_jam",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:cherry_jam",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:apple_jam",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.trade_roaming.4.title",
+      "entries": [
+        "artemiscore_example:orchards",
+        "artemiscore_example:desert_plants",
+        "artemiscore_example:jams",
+        "artemiscore_example:flax"
+      ]
+    }
+  ]
+}

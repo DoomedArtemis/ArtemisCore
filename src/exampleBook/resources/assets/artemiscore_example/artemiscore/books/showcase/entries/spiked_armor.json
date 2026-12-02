@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.entry.spiked_armor",
+  "category": "artemiscore_example:desert",
+  "icon": "floraexpansion:spiked_leather_helmet",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.spiked_armor.1.title",
+      "text": "book.artemiscore_example.entry.spiked_armor.1.text",
+      "recipe": "floraexpansion:spiked_leather_helmet"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.spiked_armor.2.title",
+      "text": "book.artemiscore_example.entry.spiked_armor.2.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.spiked_armor.3.title",
+      "entries": [
+        "artemiscore_example:field_loot",
+        "artemiscore_example:cactus_wood",
+        "artemiscore_example:trade_crafts",
+        "artemiscore_example:configuration"
+      ]
+    }
+  ]
+}

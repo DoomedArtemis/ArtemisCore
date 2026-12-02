@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.entry.spruce_cones",
+  "category": "artemiscore_example:foraging",
+  "icon": "floraexpansion:spruce_cone",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.spruce_cones.1.title",
+      "text": "book.artemiscore_example.entry.spruce_cones.1.text",
+      "item": "floraexpansion:spruce_cone"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.spruce_cones.2.title",
+      "text": "book.artemiscore_example.entry.spruce_cones.2.text",
+      "recipe": "floraexpansion:grinding/spruce_nuts_from_spruce_cone"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.spruce_cones.3.title",
+      "entries": [
+        "artemiscore_example:mill",
+        "artemiscore_example:fruit_snacks",
+        "artemiscore_example:curing"
+      ]
+    }
+  ]
+}

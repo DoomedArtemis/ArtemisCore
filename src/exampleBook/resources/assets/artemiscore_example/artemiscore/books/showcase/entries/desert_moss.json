@@ -1,0 +1,23 @@
+{
+  "name": "book.artemiscore_example.entry.desert_moss",
+  "category": "artemiscore_example:desert",
+  "icon": "floraexpansion:flowering_desert_moss",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.desert_moss.1.title",
+      "text": "book.artemiscore_example.entry.desert_moss.1.text",
+      "item": "floraexpansion:desert_moss"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.desert_moss.2.title",
+      "entries": [
+        "artemiscore_example:desert_plants",
+        "artemiscore_example:trade_roaming",
+        "artemiscore_example:reuse"
+      ]
+    }
+  ]
+}

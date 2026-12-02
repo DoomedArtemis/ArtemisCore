@@ -1,0 +1,35 @@
+{
+  "name": "book.artemiscore_example.entry.configuration",
+  "category": "artemiscore_example:reference",
+  "icon": "minecraft:repeater",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.configuration.1.title",
+      "text": "book.artemiscore_example.entry.configuration.1.text"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.configuration.2.title",
+      "text": "book.artemiscore_example.entry.configuration.2.text"
+    },
+    {
+      "type": "artemiscore:link",
+      "title": "book.artemiscore_example.entry.configuration.3.title",
+      "text": "book.artemiscore_example.entry.configuration.3.text",
+      "link_text": "book.artemiscore_example.entry.configuration.3.link_text",
+      "url": "https://github.com/IntelligenceModding/FloraExpansion/blob/1.21.1-neoforge/CONFIG.md"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.configuration.4.title",
+      "entries": [
+        "artemiscore_example:datapacks",
+        "artemiscore_example:basket",
+        "artemiscore_example:crate",
+        "artemiscore_example:wooden_buckets"
+      ]
+    }
+  ]
+}

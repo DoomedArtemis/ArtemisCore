@@ -1,0 +1,23 @@
+{
+  "name": "book.artemiscore_example.entry.pebbles",
+  "category": "artemiscore_example:foraging",
+  "icon": "floraexpansion:pebbles",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.pebbles.1.title",
+      "text": "book.artemiscore_example.entry.pebbles.1.text",
+      "item": "floraexpansion:pebbles"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.pebbles.2.title",
+      "text": "book.artemiscore_example.entry.pebbles.2.text",
+      "entries": [
+        "artemiscore_example:salt_deposits",
+        "artemiscore_example:advancements"
+      ]
+    }
+  ]
+}

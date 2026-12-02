@@ -1,0 +1,35 @@
+{
+  "name": "book.artemiscore_example.entry.crate",
+  "category": "artemiscore_example:camp",
+  "icon": "floraexpansion:crate",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.crate.1.title",
+      "text": "book.artemiscore_example.entry.crate.1.text",
+      "recipe": "floraexpansion:crate"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.crate.2.title",
+      "text": "book.artemiscore_example.entry.crate.2.text"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.crate.3.title",
+      "text": "book.artemiscore_example.entry.crate.3.text",
+      "item": "floraexpansion:linen_thread"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.crate.4.title",
+      "entries": [
+        "artemiscore_example:flax",
+        "artemiscore_example:basket",
+        "artemiscore_example:configuration",
+        "artemiscore_example:datapacks"
+      ]
+    }
+  ]
+}

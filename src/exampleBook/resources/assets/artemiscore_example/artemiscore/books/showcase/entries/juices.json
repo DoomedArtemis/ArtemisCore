@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.entry.juices",
+  "category": "artemiscore_example:kitchen",
+  "icon": "floraexpansion:apple_juice",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.juices.1.title",
+      "text": "book.artemiscore_example.entry.juices.1.text",
+      "recipe": "floraexpansion:blueberry_juice"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.juices.2.title",
+      "text": "book.artemiscore_example.entry.juices.2.text",
+      "item": "floraexpansion:cactus_juice"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.juices.3.title",
+      "entries": [
+        "artemiscore_example:desert_plants",
+        "artemiscore_example:jams",
+        "artemiscore_example:field_loot"
+      ]
+    }
+  ]
+}

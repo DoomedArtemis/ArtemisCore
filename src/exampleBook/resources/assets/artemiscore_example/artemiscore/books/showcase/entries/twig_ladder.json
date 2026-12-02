@@ -1,0 +1,22 @@
+{
+  "name": "book.artemiscore_example.entry.twig_ladder",
+  "category": "artemiscore_example:camp",
+  "icon": "floraexpansion:twig_ladder",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.twig_ladder.1.title",
+      "text": "book.artemiscore_example.entry.twig_ladder.1.text",
+      "recipe": "floraexpansion:twig_ladder"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.twig_ladder.2.title",
+      "entries": [
+        "artemiscore_example:litter",
+        "artemiscore_example:reuse"
+      ]
+    }
+  ]
+}

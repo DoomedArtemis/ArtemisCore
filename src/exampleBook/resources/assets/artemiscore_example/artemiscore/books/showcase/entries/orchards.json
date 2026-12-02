@@ -1,0 +1,34 @@
+{
+  "name": "book.artemiscore_example.entry.orchards",
+  "category": "artemiscore_example:farming",
+  "icon": "floraexpansion:orchard_cherry_leaves",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.orchards.1.title",
+      "text": "book.artemiscore_example.entry.orchards.1.text",
+      "item": "floraexpansion:apple_core"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.orchards.2.title",
+      "text": "book.artemiscore_example.entry.orchards.2.text",
+      "item": "floraexpansion:cherry_pit"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.orchards.3.title",
+      "text": "book.artemiscore_example.entry.orchards.3.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.orchards.4.title",
+      "entries": [
+        "artemiscore_example:trade_roaming",
+        "artemiscore_example:jams",
+        "artemiscore_example:juices"
+      ]
+    }
+  ]
+}

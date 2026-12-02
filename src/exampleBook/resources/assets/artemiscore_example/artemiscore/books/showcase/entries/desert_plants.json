@@ -1,0 +1,36 @@
+{
+  "name": "book.artemiscore_example.entry.desert_plants",
+  "category": "artemiscore_example:desert",
+  "icon": "floraexpansion:giant_cactus_shoot",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.desert_plants.1.title",
+      "text": "book.artemiscore_example.entry.desert_plants.1.text",
+      "item": "floraexpansion:small_cactus"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.desert_plants.2.title",
+      "text": "book.artemiscore_example.entry.desert_plants.2.text",
+      "item": "floraexpansion:giant_cactus_stem"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.desert_plants.3.title",
+      "text": "book.artemiscore_example.entry.desert_plants.3.text",
+      "item": "floraexpansion:prickly_pear"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.desert_plants.4.title",
+      "entries": [
+        "artemiscore_example:desert_moss",
+        "artemiscore_example:cactus_wood",
+        "artemiscore_example:spiked_armor",
+        "artemiscore_example:field_loot"
+      ]
+    }
+  ]
+}

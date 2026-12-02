@@ -1,0 +1,27 @@
+{
+  "name": "book.artemiscore_example.entry.blueberries",
+  "category": "artemiscore_example:farming",
+  "icon": "floraexpansion:blueberries",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:image",
+      "title": "book.artemiscore_example.entry.blueberries.1.title",
+      "text": "book.artemiscore_example.entry.blueberries.1.text",
+      "images": [
+        "floraexpansion:textures/block/small_blueberry_bush_stage3.png",
+        "floraexpansion:textures/block/large_blueberry_bush_stage3.png"
+      ]
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.blueberries.2.title",
+      "text": "book.artemiscore_example.entry.blueberries.2.text",
+      "entries": [
+        "artemiscore_example:basket",
+        "artemiscore_example:baking",
+        "artemiscore_example:jams"
+      ]
+    }
+  ]
+}

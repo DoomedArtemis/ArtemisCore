@@ -1,0 +1,20 @@
+{
+  "name": "book.artemiscore_example.entry.calcite_ores",
+  "category": "artemiscore_example:salt",
+  "icon": "floraexpansion:calcite_copper_ore",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.calcite_ores.1.title",
+      "text": "book.artemiscore_example.entry.calcite_ores.1.text",
+      "item": "floraexpansion:calcite_diamond_ore"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.calcite_ores.2.title",
+      "text": "book.artemiscore_example.entry.calcite_ores.2.text",
+      "recipe": "floraexpansion:copper_ingot_from_blasting_calcite_copper_ore"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "book.artemiscore_example.entry.field_loot",
+  "category": "artemiscore_example:reference",
+  "icon": "minecraft:brush",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.field_loot.1.title",
+      "text": "book.artemiscore_example.entry.field_loot.1.text"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.field_loot.2.title",
+      "text": "book.artemiscore_example.entry.field_loot.2.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.field_loot.3.title",
+      "entries": [
+        "artemiscore_example:desert_plants",
+        "artemiscore_example:salt_deposits",
+        "artemiscore_example:flax",
+        "artemiscore_example:trade"
+      ]
+    }
+  ]
+}

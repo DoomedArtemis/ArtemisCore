@@ -1,0 +1,7 @@
+{
+  "name": "book.artemiscore_example.chapter.progress",
+  "description": "book.artemiscore_example.chapter.progress.description",
+  "icon": "minecraft:compass",
+  "sortnum": 9,
+  "advancement": "floraexpansion:nature/root"
+}

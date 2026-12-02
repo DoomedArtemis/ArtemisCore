@@ -1,0 +1,20 @@
+{
+  "name": "book.artemiscore_example.entry.fruit_snacks",
+  "category": "artemiscore_example:kitchen",
+  "icon": "floraexpansion:trail_mix",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.fruit_snacks.1.title",
+      "text": "book.artemiscore_example.entry.fruit_snacks.1.text",
+      "recipe": "floraexpansion:trail_mix"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.fruit_snacks.2.title",
+      "text": "book.artemiscore_example.entry.fruit_snacks.2.text",
+      "recipe": "floraexpansion:toasted_spruce_nuts_from_campfire_cooking"
+    }
+  ]
+}

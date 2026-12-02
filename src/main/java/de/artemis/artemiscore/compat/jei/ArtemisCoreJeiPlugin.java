@@ -1,0 +1,141 @@
+package de.artemis.artemiscore.compat.jei;
+
+import com.mojang.logging.LogUtils;
+import de.artemis.artemiscore.book.client.BookRecipeDisplays;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.IRecipeLayoutDrawable;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import org.slf4j.Logger;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+@JeiPlugin
+public final class ArtemisCoreJeiPlugin implements IModPlugin {
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("artemiscore", "guidebook");
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    @Override
+    public ResourceLocation getPluginUid() {
+        return ID;
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        BookRecipeDisplays.setLookup(new RecipeLookup(runtime)::find);
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        BookRecipeDisplays.setLookup((id, atlas) -> Optional.empty());
+    }
+
+    private static final class RecipeLookup {
+        private final IJeiRuntime runtime;
+        private Map<ResourceLocation, RegisteredRecipe<?>> recipes;
+
+        private RecipeLookup(IJeiRuntime runtime) {
+            this.runtime = runtime;
+        }
+
+        private Optional<BookRecipeDisplays.Display> find(ResourceLocation id, ResourceLocation atlas) {
+            if (recipes == null) {
+                recipes = new HashMap<>();
+                runtime.getRecipeManager().createRecipeCategoryLookup().get()
+                        .filter(category -> {
+                            String namespace = category.getRecipeType().getUid().getNamespace();
+                            return !namespace.equals("minecraft") && !namespace.equals("jei");
+                        })
+                        .forEach(this::index);
+            }
+            RegisteredRecipe<?> registered = recipes.get(id);
+            if (registered == null) {
+                return Optional.empty();
+            }
+            try {
+                return registered.createDisplay(runtime, atlas);
+            } catch (RuntimeException e) {
+                LOGGER.warn("Could not build JEI preview for guidebook recipe {}", id, e);
+                return Optional.empty();
+            }
+        }
+
+        private <T> void index(IRecipeCategory<T> category) {
+            try {
+                runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).get().forEach(recipe -> {
+                    ResourceLocation id = category.getRegistryName(recipe);
+                    if (id != null) {
+                        recipes.putIfAbsent(id, new RegisteredRecipe<>(category, recipe));
+                    }
+                });
+            } catch (RuntimeException e) {
+                LOGGER.warn("Could not index JEI recipe category {} for the guidebook", category.getRecipeType().getUid(), e);
+            }
+        }
+    }
+
+    private record RegisteredRecipe<T>(IRecipeCategory<T> category, T recipe) {
+        private Optional<BookRecipeDisplays.Display> createDisplay(IJeiRuntime runtime, ResourceLocation atlas) {
+            BookJeiTheme theme = new BookJeiTheme(runtime.getJeiHelpers().getGuiHelper(), atlas);
+            return runtime.getRecipeManager().createRecipeLayoutDrawable(theme.style(category), recipe,
+                            runtime.getJeiHelpers().getFocusFactory().getEmptyFocusGroup(),
+                            (graphics, x, y, width, height) -> {}, 0)
+                    .filter(layout -> layout.getRect().getWidth() > 0 && layout.getRect().getHeight() > 0)
+                    .map(layout -> {
+                        Component title = layout.getRecipeSlotsView().getSlotViews().stream()
+                                .filter(slot -> slot.getRole() == RecipeIngredientRole.OUTPUT)
+                                .flatMap(slot -> slot.getItemStacks())
+                                .findFirst().map(ItemStack::getHoverName).orElse(category.getTitle());
+                        return new JeiDisplay(layout, title);
+                    });
+        }
+    }
+
+    private record JeiDisplay(IRecipeLayoutDrawable<?> layout, Component title) implements BookRecipeDisplays.Display {
+        private float scale(int width, int maxHeight) {
+            var rect = layout.getRect();
+            return Math.min(1f, Math.min((float) width / rect.getWidth(), (float) maxHeight / rect.getHeight()));
+        }
+
+        @Override
+        public int height(int width, int maxHeight) {
+            return Mth.ceil(layout.getRect().getHeight() * scale(width, maxHeight));
+        }
+
+        @Override
+        public void tick() {
+            layout.tick();
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, int x, int y, int width, int maxHeight, int mouseX, int mouseY,
+                         boolean interactive) {
+            float scale = scale(width, maxHeight);
+            float left = x + (width - layout.getRect().getWidth() * scale) / 2;
+            int localX = interactive ? Mth.floor((mouseX - left) / scale) : -1;
+            int localY = interactive ? Mth.floor((mouseY - y) / scale) : -1;
+            layout.setPosition(0, 0);
+            graphics.pose().pushPose();
+            try {
+                graphics.pose().translate(left, y, 0);
+                graphics.pose().scale(scale, scale, 1f);
+                layout.drawRecipe(graphics, localX, localY);
+            } finally {
+                graphics.pose().popPose();
+            }
+            if (interactive) {
+                layout.getRecipeSlotUnderMouse(localX, localY)
+                        .ifPresent(slot -> slot.drawTooltip(graphics, mouseX, mouseY));
+            }
+        }
+    }
+}

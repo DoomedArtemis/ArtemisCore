@@ -1,0 +1,36 @@
+{
+  "name": "book.artemiscore_example.entry.curing",
+  "category": "artemiscore_example:workshop",
+  "icon": "floraexpansion:salting_tub",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.curing.1.title",
+      "text": "book.artemiscore_example.entry.curing.1.text",
+      "recipe": "floraexpansion:salting_tub"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.curing.2.title",
+      "text": "book.artemiscore_example.entry.curing.2.text",
+      "recipe": "floraexpansion:salting/salted_raw_fish"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.curing.3.title",
+      "text": "book.artemiscore_example.entry.curing.3.text",
+      "entries": [
+        "artemiscore_example:mill",
+        "artemiscore_example:glasswort",
+        "artemiscore_example:fruit_snacks"
+      ]
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.curing.4.title",
+      "text": "book.artemiscore_example.entry.curing.4.text",
+      "recipe": "floraexpansion:cured_meat_from_campfire_cooking"
+    }
+  ]
+}

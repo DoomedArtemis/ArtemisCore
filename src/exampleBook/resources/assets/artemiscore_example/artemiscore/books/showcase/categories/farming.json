@@ -1,0 +1,7 @@
+{
+  "name": "book.artemiscore_example.chapter.farming",
+  "description": "book.artemiscore_example.chapter.farming.description",
+  "icon": "floraexpansion:flax_flower",
+  "sortnum": 1,
+  "centered_title": true
+}

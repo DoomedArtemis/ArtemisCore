@@ -1,0 +1,20 @@
+{
+  "name": "book.artemiscore_example.entry.compatibility",
+  "category": "artemiscore_example:reference",
+  "icon": "minecraft:book",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.compatibility.1.title",
+      "text": "book.artemiscore_example.entry.compatibility.1.text"
+    },
+    {
+      "type": "artemiscore:link",
+      "title": "book.artemiscore_example.entry.compatibility.2.title",
+      "text": "book.artemiscore_example.entry.compatibility.2.text",
+      "link_text": "book.artemiscore_example.entry.compatibility.2.link_text",
+      "url": "https://www.curseforge.com/minecraft/mc-mods/flora-expansion"
+    }
+  ]
+}

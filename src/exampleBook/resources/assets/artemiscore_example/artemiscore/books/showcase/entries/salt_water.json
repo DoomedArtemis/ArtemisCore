@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.entry.salt_water",
+  "category": "artemiscore_example:salt",
+  "icon": "floraexpansion:salt_water_bucket",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.salt_water.1.title",
+      "text": "book.artemiscore_example.entry.salt_water.1.text",
+      "item": "floraexpansion:salt_water_bucket"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.salt_water.2.title",
+      "text": "book.artemiscore_example.entry.salt_water.2.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.salt_water.3.title",
+      "text": "book.artemiscore_example.entry.salt_water.3.text",
+      "entries": [
+        "artemiscore_example:salt_building",
+        "artemiscore_example:glasswort",
+        "artemiscore_example:wooden_buckets"
+      ]
+    }
+  ]
+}

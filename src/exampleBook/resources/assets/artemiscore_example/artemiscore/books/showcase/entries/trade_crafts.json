@@ -1,0 +1,109 @@
+{
+  "name": "book.artemiscore_example.entry.trade_crafts",
+  "category": "artemiscore_example:markets",
+  "icon": "floraexpansion:linen_fabric",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade_crafts.1.title",
+      "text": "book.artemiscore_example.entry.trade_crafts.1.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "floraexpansion:salt",
+            "count": 8
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:linen_thread",
+            "count": 16
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade_crafts.2.title",
+      "text": "book.artemiscore_example.entry.trade_crafts.2.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:linen_bale",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:linen_carpet",
+            "count": 4
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:linen_fabric",
+            "count": 8
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade_crafts.3.title",
+      "text": "book.artemiscore_example.entry.trade_crafts.3.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 2
+          },
+          "result": {
+            "id": "floraexpansion:basket",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 8
+          },
+          "result": {
+            "id": "floraexpansion:spiked_leather_helmet",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.trade_crafts.4.title",
+      "entries": [
+        "artemiscore_example:flax",
+        "artemiscore_example:spiked_armor",
+        "artemiscore_example:basket",
+        "artemiscore_example:mill"
+      ]
+    }
+  ]
+}

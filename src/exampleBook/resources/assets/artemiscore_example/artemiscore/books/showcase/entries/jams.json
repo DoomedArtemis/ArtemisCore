@@ -1,0 +1,35 @@
+{
+  "name": "book.artemiscore_example.entry.jams",
+  "category": "artemiscore_example:kitchen",
+  "icon": "floraexpansion:strawberry_jam",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.jams.1.title",
+      "text": "book.artemiscore_example.entry.jams.1.text",
+      "item": "floraexpansion:strawberry_jam"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.jams.2.title",
+      "text": "book.artemiscore_example.entry.jams.2.text",
+      "recipe": "floraexpansion:blueberry_jam"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.jams.3.title",
+      "text": "book.artemiscore_example.entry.jams.3.text",
+      "recipe": "floraexpansion:glass_jar"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.jams.4.title",
+      "entries": [
+        "artemiscore_example:juices",
+        "artemiscore_example:orchards",
+        "artemiscore_example:trade"
+      ]
+    }
+  ]
+}

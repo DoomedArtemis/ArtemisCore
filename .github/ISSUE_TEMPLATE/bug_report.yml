@@ -1,0 +1,139 @@
+name: Bug Report
+description: Report a reproducible problem with Artemis Core
+title: "[Bug] "
+labels:
+  - bug
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem with Artemis Core.
+
+        Please provide enough information for the issue to be reproduced and investigated.
+
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft Version
+      description: Which Minecraft version are you using?
+      placeholder: "Example: 1.21.1"
+    validations:
+      required: true
+
+  - type: input
+    id: mod-version
+    attributes:
+      label: Artemis Core Version
+      description: Which version of Artemis Core are you using?
+      placeholder: "Example: 0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: loader
+    attributes:
+      label: Mod Loader
+      description: Which mod loader and version are you using?
+      placeholder: "Example: NeoForge 21.1.244"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: issue-area
+    attributes:
+      label: Affected Feature
+      description: Which part of Artemis Core is affected?
+      options:
+        - Guidebooks
+        - Model shapes
+        - Cave generation
+        - Compatibility
+        - Other
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem clearly.
+      placeholder: Explain what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+      placeholder: Explain what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Provide clear steps that can be used to reproduce the issue.
+      placeholder: |
+        1. Launch the game with ...
+        2. Find/place/use ...
+        3. Perform ...
+        4. The issue occurs.
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Relevant Artemis Core Details
+      description: Include the affected book ID, model path, cave biome or feature, or the name and version of the mod using Artemis Core.
+      placeholder: Attach a minimal resource file, code sample, or test case when available.
+
+  - type: dropdown
+    id: multiplayer
+    attributes:
+      label: Where Does the Issue Occur?
+      description: Does the problem happen in singleplayer, multiplayer, or both?
+      options:
+        - Singleplayer only
+        - Multiplayer only
+        - Both singleplayer and multiplayer
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other Installed Mods
+      description: Include any mod using Artemis Core and its version. Attach the full mod list for compatibility issues.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Crash Report
+      description: Attach or paste relevant logs or crash reports. Use a file attachment or code block for long logs.
+      render: shell
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Information
+      description: Add screenshots, videos, server details, or the seed and coordinates for world generation issues.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before Submitting
+      options:
+        - label: I searched existing issues and did not find the same problem.
+          required: true
+        - label: I am using an Artemis Core version intended for my Minecraft version.
+          required: true
+        - label: I am using compatible versions of the required dependencies.
+          required: true
+        - label: I can reproduce this issue.
+          required: true

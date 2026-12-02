@@ -1,0 +1,36 @@
+{
+  "name": "book.artemiscore_example.entry.mill",
+  "category": "artemiscore_example:workshop",
+  "icon": "floraexpansion:hand_mill",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.mill.1.title",
+      "recipe": "floraexpansion:hand_mill",
+      "recipe2": "floraexpansion:hand_crank"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.mill.2.title",
+      "text": "book.artemiscore_example.entry.mill.2.text",
+      "recipe": "floraexpansion:salt_from_grinding"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.mill.3.title",
+      "text": "book.artemiscore_example.entry.mill.3.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.mill.4.title",
+      "entries": [
+        "artemiscore_example:crank",
+        "artemiscore_example:salt_deposits",
+        "artemiscore_example:spruce_cones",
+        "artemiscore_example:curing",
+        "artemiscore_example:datapacks"
+      ]
+    }
+  ]
+}

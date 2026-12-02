@@ -1,0 +1,7 @@
+{
+  "name": "book.artemiscore_example.chapter.salt",
+  "description": "book.artemiscore_example.chapter.salt.description",
+  "icon": "floraexpansion:raw_salt",
+  "sortnum": 5,
+  "centered_title": true
+}

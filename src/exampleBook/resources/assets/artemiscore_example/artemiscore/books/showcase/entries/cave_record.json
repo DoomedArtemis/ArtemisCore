@@ -1,0 +1,20 @@
+{
+  "name": "book.artemiscore_example.entry.cave_record",
+  "category": "artemiscore_example:progress",
+  "icon": "floraexpansion:music_disc_into_the_caves",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.cave_record.1.title",
+      "text": "book.artemiscore_example.entry.cave_record.1.text",
+      "item": "floraexpansion:music_disc_into_the_caves"
+    },
+    {
+      "type": "artemiscore:empty",
+      "draw_filler": false
+    }
+  ],
+  "advancement": "floraexpansion:nature/cave_music",
+  "secret": true
+}

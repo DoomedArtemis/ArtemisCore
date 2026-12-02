@@ -1,0 +1,24 @@
+{
+  "name": "book.artemiscore_example.entry.basket",
+  "category": "artemiscore_example:camp",
+  "icon": "floraexpansion:basket",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.basket.1.title",
+      "text": "book.artemiscore_example.entry.basket.1.text",
+      "recipe": "floraexpansion:basket"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.basket.2.title",
+      "text": "book.artemiscore_example.entry.basket.2.text",
+      "entries": [
+        "artemiscore_example:crate",
+        "artemiscore_example:glasswort",
+        "artemiscore_example:configuration"
+      ]
+    }
+  ]
+}

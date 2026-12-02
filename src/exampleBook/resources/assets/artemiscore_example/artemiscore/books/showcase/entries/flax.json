@@ -1,0 +1,31 @@
+{
+  "name": "book.artemiscore_example.entry.flax",
+  "category": "artemiscore_example:farming",
+  "icon": "floraexpansion:flax_flower",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.flax.1.title",
+      "text": "book.artemiscore_example.entry.flax.1.text",
+      "item": "floraexpansion:flax_seeds"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.flax.2.title",
+      "text": "book.artemiscore_example.entry.flax.2.text",
+      "entries": [
+        "artemiscore_example:field_loot",
+        "artemiscore_example:basket",
+        "artemiscore_example:trade_crafts"
+      ]
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.flax.3.title",
+      "text": "book.artemiscore_example.entry.flax.3.text",
+      "recipe": "floraexpansion:linen_thread",
+      "recipe2": "floraexpansion:linen_fabric"
+    }
+  ]
+}

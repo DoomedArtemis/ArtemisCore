@@ -1,0 +1,22 @@
+{
+  "name": "book.artemiscore_example.entry.crank",
+  "category": "artemiscore_example:workshop",
+  "icon": "floraexpansion:hand_crank",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.crank.1.title",
+      "text": "book.artemiscore_example.entry.crank.1.text",
+      "item": "floraexpansion:hand_crank"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.crank.2.title",
+      "entries": [
+        "artemiscore_example:mill",
+        "artemiscore_example:crate"
+      ]
+    }
+  ]
+}

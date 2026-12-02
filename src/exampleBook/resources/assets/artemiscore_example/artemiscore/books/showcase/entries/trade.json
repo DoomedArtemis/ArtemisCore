@@ -1,0 +1,174 @@
+{
+  "name": "book.artemiscore_example.entry.trade",
+  "category": "artemiscore_example:markets",
+  "icon": "minecraft:hay_block",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade.1.title",
+      "text": "book.artemiscore_example.entry.trade.1.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "floraexpansion:blueberries",
+            "count": 16
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:cherries",
+            "count": 16
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:flax_seeds",
+            "count": 24
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:prickly_pear",
+            "count": 16
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:strawberry",
+            "count": 20
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade.2.title",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:blueberries",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "floraexpansion:strawberry",
+            "count": 3
+          }
+        },
+        {
+          "cost": {
+            "id": "floraexpansion:flax_fiber",
+            "count": 18
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade.3.title",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:apple_jam",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:blueberry_jam",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:cherry_jam",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 2
+          },
+          "result": {
+            "id": "floraexpansion:slice_of_blueberry_pie",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:strawberry_jam",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.entry.trade.4.title",
+      "text": "book.artemiscore_example.entry.trade.4.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 3
+          },
+          "result": {
+            "id": "floraexpansion:strawberry_cake",
+            "count": 1
+          }
+        }
+      ]
+    }
+  ]
+}

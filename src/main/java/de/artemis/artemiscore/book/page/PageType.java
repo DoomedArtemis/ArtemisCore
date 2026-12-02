@@ -19,6 +19,7 @@ public final class PageType {
         register("artemiscore:text", TextPage::parse);
         register("artemiscore:image", ImagePage::parse);
         register("artemiscore:recipe", RecipePage::parse);
+        register("artemiscore:trade", TradePage::parse);
         register("artemiscore:spotlight", SpotlightPage::parse);
         register("artemiscore:link", LinkPage::parse);
         register("artemiscore:relations", RelationsPage::parse);

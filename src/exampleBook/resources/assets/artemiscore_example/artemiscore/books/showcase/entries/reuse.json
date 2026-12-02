@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.entry.reuse",
+  "category": "artemiscore_example:reference",
+  "icon": "minecraft:composter",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.entry.reuse.1.title",
+      "text": "book.artemiscore_example.entry.reuse.1.text"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.reuse.2.title",
+      "text": "book.artemiscore_example.entry.reuse.2.text",
+      "item": "floraexpansion:flax_seeds"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.reuse.3.title",
+      "entries": [
+        "artemiscore_example:flax",
+        "artemiscore_example:litter",
+        "artemiscore_example:cactus_wood",
+        "artemiscore_example:datapacks"
+      ]
+    }
+  ]
+}

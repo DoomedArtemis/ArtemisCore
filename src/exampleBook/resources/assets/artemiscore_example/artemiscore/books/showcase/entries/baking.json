@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.entry.baking",
+  "category": "artemiscore_example:kitchen",
+  "icon": "floraexpansion:blueberry_pie",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.baking.1.title",
+      "text": "book.artemiscore_example.entry.baking.1.text",
+      "recipe": "floraexpansion:blueberry_pie"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.baking.2.title",
+      "text": "book.artemiscore_example.entry.baking.2.text",
+      "item": "floraexpansion:strawberry_cake"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.entry.baking.3.title",
+      "entries": [
+        "artemiscore_example:strawberries",
+        "artemiscore_example:blueberries",
+        "artemiscore_example:trade"
+      ]
+    }
+  ]
+}

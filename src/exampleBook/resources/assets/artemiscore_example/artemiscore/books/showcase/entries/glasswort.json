@@ -1,0 +1,20 @@
+{
+  "name": "book.artemiscore_example.entry.glasswort",
+  "category": "artemiscore_example:salt",
+  "icon": "floraexpansion:glasswort",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.entry.glasswort.1.title",
+      "text": "$(bold)Where to look$()$(br)Follow the edges of brine springs and salt-cave pools. Plant Glasswort on suitable soil, sand, or salt stone near salt water. It needs a sturdy base but no sunlight. Use bone meal to get another plant. Gather it with a basket, store it in a crate, compost it, or put it in a flower pot.",
+      "item": "floraexpansion:glasswort"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.entry.glasswort.2.title",
+      "text": "book.artemiscore_example.entry.glasswort.2.text",
+      "recipe": "floraexpansion:salting/salted_glasswort"
+    }
+  ]
+}

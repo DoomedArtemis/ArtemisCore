@@ -27,6 +27,8 @@ public final class BookReloadListener extends SimplePreparableReloadListener<Map
 
     @Override
     protected void apply(Map<ResourceLocation, Book> loaded, ResourceManager resourceManager, ProfilerFiller profiler) {
+        BookItemBounds.clear();
+        BookTextures.clearCaches();
         BookRegistry.clear();
         loaded.values().forEach(BookRegistry::put);
     }

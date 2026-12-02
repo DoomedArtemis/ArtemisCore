@@ -6,6 +6,8 @@ license = "${mod_license}"
 modId = "artemiscore"
 version = "${mod_version}"
 displayName = "Artemis Core"
+displayURL = "https://github.com/DoomedArtemis/ArtemisCore"
+logoFile = "banner.png"
 authors = "${mod_authors}"
 description = "Core utilities for Minecraft mod development."
 
