@@ -32,6 +32,8 @@
 
 <p align="center">
   <a href="GUIDEBOOK.md"><img src="https://img.shields.io/badge/Guidebook-Reference-2D6CDF?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Artemis Core guidebook reference"></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="DEPENDENCY.md"><img src="https://img.shields.io/badge/Gradle-Dependency%20Setup-2D6CDF?style=for-the-badge&logo=gradle&logoColor=white" alt="Artemis Core dependency setup"></a>
 </p>
 
 <br>

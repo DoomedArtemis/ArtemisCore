@@ -32,7 +32,10 @@ repositories {
     }
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
 
 sourceSets {
     exampleBook {
@@ -154,6 +157,7 @@ publishing {
     }
     repositories {
         maven {
+            name = 'localDevelopment'
             url = layout.projectDirectory.dir('repo').asFile.toURI()
         }
     }

@@ -9,7 +9,7 @@ displayName = "Artemis Core"
 displayURL = "https://github.com/DoomedArtemis/ArtemisCore"
 logoFile = "banner.png"
 authors = "${mod_authors}"
-description = "Core utilities for Minecraft mod development."
+description = "A shared core library for Doomed_Artemis's Minecraft mods."
 
 [[dependencies.artemiscore]]
 modId = "neoforge"
