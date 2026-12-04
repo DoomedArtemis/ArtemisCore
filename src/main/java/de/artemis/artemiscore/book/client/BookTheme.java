@@ -5,7 +5,8 @@ import com.mojang.logging.LogUtils;
 import de.artemis.artemiscore.book.Book;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -39,15 +40,15 @@ final class BookTheme {
         }
     }
 
-    private final ResourceLocation atlas;
+    private final Identifier atlas;
     private final int[] inks;
 
-    private BookTheme(ResourceLocation atlas, int[] inks) {
+    private BookTheme(Identifier atlas, int[] inks) {
         this.atlas = atlas;
         this.inks = inks;
     }
 
-    static BookTheme load(ResourceLocation requested) {
+    static BookTheme load(Identifier requested) {
         BookTheme theme = read(requested);
         if (theme == null && !requested.equals(Book.DEFAULT_TEXTURE)) {
             theme = read(Book.DEFAULT_TEXTURE);
@@ -62,7 +63,7 @@ final class BookTheme {
         return new BookTheme(Book.DEFAULT_TEXTURE, inks);
     }
 
-    private static BookTheme read(ResourceLocation atlas) {
+    private static BookTheme read(Identifier atlas) {
         var resource = Minecraft.getInstance().getResourceManager().getResource(atlas);
         if (resource.isEmpty()) {
             return null;
@@ -73,8 +74,7 @@ final class BookTheme {
             }
             int[] inks = new int[Ink.values().length];
             for (int i = 0; i < inks.length; i++) {
-                int abgr = image.getPixelRGBA(i, SWATCH_Y);
-                inks[i] = (abgr & 0xFF00FF00) | ((abgr & 0xFF) << 16) | ((abgr >>> 16) & 0xFF);
+                inks[i] = image.getPixel(i, SWATCH_Y);
             }
             return new BookTheme(atlas, inks);
         } catch (IOException e) {
@@ -83,7 +83,7 @@ final class BookTheme {
         }
     }
 
-    ResourceLocation atlas() {
+    Identifier atlas() {
         return atlas;
     }
 
@@ -97,7 +97,7 @@ final class BookTheme {
 
     void draw(GuiGraphics graphics, Sprite sprite, int x, int y, int width, int height) {
         if (width > 0 && height > 0) {
-            graphics.blit(atlas, x, y, width, height, sprite.u, sprite.v, sprite.width, sprite.height,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, x, y, sprite.u, sprite.v, width, height, sprite.width, sprite.height,
                     BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
         }
     }
@@ -105,6 +105,6 @@ final class BookTheme {
     void drawBookmarkTab(GuiGraphics graphics, int color, boolean highlighted, boolean bottom, int length) {
         int u = (color + (highlighted ? 4 : 0)) * BookmarkButton.TAB_WIDTH;
         int v = bottom ? 328 + BookmarkButton.TAB_HEIGHT - length : 288;
-        graphics.blit(atlas, 0, 0, u, v, BookmarkButton.TAB_WIDTH, length, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, 0, 0, u, v, BookmarkButton.TAB_WIDTH, length, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
     }
 }

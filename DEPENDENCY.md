@@ -1,6 +1,6 @@
 # Using Artemis Core in another mod
 
-For NeoForge 1.21.1 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 21.
+For NeoForge 1.21.11 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 21.
 
 ```powershell
 .\gradlew.bat publishMavenJavaPublicationToLocalDevelopmentRepository
@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'de.artemis.artemiscore:artemiscore:0.1-neoforge-mc1.21.1'
+    implementation 'de.artemis.artemiscore:artemiscore:0.1-neoforge-mc1.21.11'
 }
 ```
 

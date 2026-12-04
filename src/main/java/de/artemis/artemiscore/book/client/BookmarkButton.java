@@ -1,15 +1,16 @@
 package de.artemis.artemiscore.book.client;
 
-import com.mojang.math.Axis;
 import de.artemis.artemiscore.book.BookIcon;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 
 import javax.annotation.Nullable;
 
@@ -100,17 +101,17 @@ final class BookmarkButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         press.run();
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 1 && active && visible && remove != null && isMouseOver(mouseX, mouseY)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 1 && active && visible && remove != null && isMouseOver(event.x(), event.y())) {
             remove.run();
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -119,7 +120,12 @@ final class BookmarkButton extends AbstractButton {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void handleCursor(GuiGraphics graphics) {
+        // Guidebook controls retain the original mouse cursor.
+    }
+
+    @Override
+    protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         int x = getX();
         int y = getY();
         if (icon == null) {
@@ -136,16 +142,16 @@ final class BookmarkButton extends AbstractButton {
         if (sliding) {
             graphics.enableScissor(x - 2, y - 1, x + TAB_WIDTH + 2, y + height + 1);
         }
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
         try {
             float anchorY = bottom ? 0 : height;
             float slide = (bottom ? -1 : 1) * (1 - reveal) * (height + 2);
-            graphics.pose().translate(x + TAB_WIDTH / 2f, y + anchorY + slide, 0);
-            graphics.pose().mulPose(Axis.ZP.rotationDegrees(tilt));
-            graphics.pose().translate(-TAB_WIDTH / 2f, bottom ? 0 : -tabLength, 0);
+            graphics.pose().translate(x + TAB_WIDTH / 2f, y + anchorY + slide);
+            graphics.pose().rotate(tilt * Mth.DEG_TO_RAD);
+            graphics.pose().translate(-TAB_WIDTH / 2f, bottom ? 0 : -tabLength);
             drawTab(graphics, highlighted);
         } finally {
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
             if (sliding) {
                 graphics.disableScissor();
             }

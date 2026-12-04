@@ -1,6 +1,6 @@
 # Guidebooks
 
-Artemis Core loads guidebooks from client resources on Minecraft 1.21.1 with NeoForge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
+Artemis Core loads guidebooks from client resources on Minecraft 1.21.11 with NeoForge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
 
 - [Open and use a book](#open-and-use-a-book)
 - [Create a book](#create-a-book)
@@ -42,19 +42,18 @@ In your mod constructor, register a `GuideBookItem` on the mod event bus. Its co
 
 ```java
 import de.artemis.artemiscore.book.GuideBookItem;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 // Inside the mod constructor, where modBus is the IEventBus
 var items = DeferredRegister.createItems("example");
-var fieldGuide = items.register("field_guide", () -> new GuideBookItem(
-        ResourceLocation.fromNamespaceAndPath("example", "field_guide"),
-        new Item.Properties().stacksTo(1)));
+var fieldGuide = items.registerItem("field_guide", properties -> new GuideBookItem(
+        Identifier.fromNamespaceAndPath("example", "field_guide"),
+        properties.stacksTo(1)));
 items.register(modBus);
 ```
 
-Give the item a model and a language name as with any other registered item. Use `{"parent": "minecraft:item/written_book"}` in `models/item/field_guide.json` to reuse the vanilla icon. Add the item to a creative tab, give it with `/give @s example:field_guide`, or supply it through your mod's recipes or loot. [Working item registration](src/exampleBook/java/de/artemis/artemiscore/example/ExampleBookMod.java)
+Give the item a model and a language name as with any other registered item. To reuse the vanilla written book icon, put `{"model": {"type": "minecraft:model", "model": "minecraft:item/written_book"}}` in `items/field_guide.json`. Add the item to a creative tab, give it with `/give @s example:field_guide`, or supply it through your mod's recipes or loot. [Working item registration](src/exampleBook/java/de/artemis/artemiscore/example/ExampleBookMod.java)
 
 Create these files under `src/main/resources`.
 
@@ -243,14 +242,14 @@ Use Minecraft Java's `§` codes directly or write `\u00a7` in JSON. Colors are `
 
 For an internal link, a short target such as `camp` uses the book's namespace. Use a full ID such as `example:tools/crate` for a nested entry or an entry supplied by another namespace. Links work in the opening text, chapter descriptions, and page paragraphs. Use the back tab to return to the source spread. The target must exist and be unlocked.
 
-To write the same internal link as a component object, use the book's `entry:` target within a `change_page` click event.
+To write the same internal link as a component object, use the `artemiscore:entry_link` custom click event with the entry ID as its payload. Existing books can still use the legacy `change_page` form.
 
 ```json
 {
   "text": "Setting Up Camp",
   "color": "dark_aqua",
   "underlined": true,
-  "clickEvent": { "action": "change_page", "value": "entry:example:camp" }
+  "click_event": { "action": "custom", "id": "artemiscore:entry_link", "payload": "example:camp" }
 }
 ```
 

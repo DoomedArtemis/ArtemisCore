@@ -1,6 +1,5 @@
 package de.artemis.artemiscore.book.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import de.artemis.artemiscore.book.Book;
 import de.artemis.artemiscore.book.BookIcon;
 import de.artemis.artemiscore.book.BookText;
@@ -10,10 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.Optional;
@@ -40,7 +37,7 @@ public final class BookEntryListWidget {
      *                          (not baked in when the row was built), so it's correct even if the
      *                          client's advancement tree hadn't synced yet at that point. */
     public record Row(BookIcon icon, Component name, Optional<Component> description, boolean locked, boolean secret,
-                      Optional<ResourceLocation> lockAdvancement, Runnable onClick) {
+                      Optional<Identifier> lockAdvancement, Runnable onClick) {
         public Row(BookIcon icon, Component name, Optional<Component> description, Runnable onClick) {
             this(icon, name, description, false, false, Optional.empty(), onClick);
         }
@@ -103,12 +100,7 @@ public final class BookEntryListWidget {
     }
 
     public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
-        // The scissor is in screen coordinates, even when a page is turning.
-        var transform = graphics.pose().last().pose();
-        Vector3f topLeft = transform.transformPosition(x, y, 0, new Vector3f());
-        Vector3f bottomRight = transform.transformPosition(x + width, y + height, 0, new Vector3f());
-        graphics.enableScissor(Mth.floor(topLeft.x), Mth.floor(topLeft.y),
-                Mth.ceil(bottomRight.x), Mth.ceil(bottomRight.y));
+        graphics.enableScissor(x, y, x + width, y + height);
         int rowY = y - scroll;
         int textInset = compact ? 19 : 24;
         int textWidth = width - textInset;
@@ -147,29 +139,21 @@ public final class BookEntryListWidget {
             rowY += rowHeight;
         }
         graphics.disableScissor();
-        hoveredHint.ifPresent(hint -> graphics.renderTooltip(font, hint, mouseX, mouseY));
+        hoveredHint.ifPresent(hint -> graphics.setTooltipForNextFrame(font, hint, mouseX, mouseY));
     }
 
     /** Tints locked icons using the atlas swatch while preserving the original shape. */
     private void drawIcon(GuiGraphics graphics, BookIcon icon, int x, int y, int size, boolean locked) {
-        float[] previous = locked ? RenderSystem.getShaderColor().clone() : null;
-        if (locked) {
-            int color = theme.color(BookTheme.Ink.LOCKED_ICON);
-            RenderSystem.setShaderColor(FastColor.ARGB32.red(color) / 255f, FastColor.ARGB32.green(color) / 255f,
-                    FastColor.ARGB32.blue(color) / 255f, FastColor.ARGB32.alpha(color) / 255f);
-        }
+        int tint = locked ? theme.color(BookTheme.Ink.LOCKED_ICON) : -1;
         if (icon.isTexture()) {
-            BookTextures.blitIcon(graphics, icon.texture(), x, y, size);
+            BookTextures.blitIcon(graphics, icon.texture(), x, y, size, tint);
         } else {
-            graphics.pose().pushPose();
-            graphics.pose().translate(x, y, 0);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, y);
             float scale = size / 16f;
-            graphics.pose().scale(scale, scale, 1);
-            BookItemRenderer.render(graphics, icon.item(), 0, 0, locked ? 0 : theme.color(BookTheme.Ink.ITEM_SHADOW));
-            graphics.pose().popPose();
-        }
-        if (locked) {
-            RenderSystem.setShaderColor(previous[0], previous[1], previous[2], previous[3]);
+            graphics.pose().scale(scale, scale);
+            BookItemRenderer.render(graphics, icon.item(), 0, 0, locked ? 0 : theme.color(BookTheme.Ink.ITEM_SHADOW), tint);
+            graphics.pose().popMatrix();
         }
     }
 

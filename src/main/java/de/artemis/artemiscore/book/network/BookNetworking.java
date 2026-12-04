@@ -2,12 +2,14 @@ package de.artemis.artemiscore.book.network;
 
 import de.artemis.artemiscore.book.client.BookUnlocks;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -45,11 +47,16 @@ public final class BookNetworking {
     }
 
     @SubscribeEvent
+    public static void syncRecipes(OnDatapackSyncEvent event) {
+        event.sendRecipes(BuiltInRegistries.RECIPE_TYPE);
+    }
+
+    @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            List<ResourceLocation> unlocked = new ArrayList<>();
-            Map<ResourceLocation, Component> titles = new HashMap<>();
-            for (AdvancementHolder advancement : player.server.getAdvancements().getAllAdvancements()) {
+            List<Identifier> unlocked = new ArrayList<>();
+            Map<Identifier, Component> titles = new HashMap<>();
+            for (AdvancementHolder advancement : player.level().getServer().getAdvancements().getAllAdvancements()) {
                 if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
                     unlocked.add(advancement.id());
                 }

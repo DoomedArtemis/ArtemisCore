@@ -25,9 +25,9 @@ repositories {
         }
     }
     maven {
-        url = 'https://cursemaven.com'
+        url = 'https://api.modrinth.com/maven'
         content {
-            includeGroup 'curse.maven'
+            includeGroup 'maven.modrinth'
         }
     }
 }
@@ -48,8 +48,8 @@ def floraExpansionDevMod = configurations.create('floraExpansionDevMod') {
     transitive = false
 }
 
-def jeiVersion = '19.25.0.322'
-def floraExpansion = 'curse.maven:flora-expansion-1492133:9428346'
+def jeiVersion = '27.55.0.122'
+def floraExpansion = 'maven.modrinth:flora-expansion:ppyskmgd'
 
 def installClientExampleMods = tasks.register('installClientExampleMods', Copy) {
     from(floraExpansionDevMod) {
@@ -95,7 +95,7 @@ neoForge {
         }
 
         data {
-            data()
+            clientData()
             loadedMods = [mods.artemiscore]
             programArguments.addAll '--mod', 'artemiscore',
                     '--all',
@@ -114,7 +114,7 @@ neoForge {
 
 dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jeiVersion}"
-    // Flora Expansion 0.5 for NeoForge 1.21.1. The adapter only loads when Flora Expansion is present.
+    // Flora Expansion 0.5 for NeoForge 1.21.11. The adapter only loads when Flora Expansion is present.
     compileOnly floraExpansion
     add(floraExpansionDevMod.name, floraExpansion)
 }

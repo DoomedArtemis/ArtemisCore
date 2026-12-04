@@ -6,7 +6,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,11 +19,11 @@ import java.util.Map;
  * to defeat, so we can't read titles off the vanilla client-side advancement tree the way other
  * client-side code might. Sending them ourselves, unconditionally, sidesteps that gate.
  */
-public record AdvancementTitlesPayload(Map<ResourceLocation, Component> titles) implements CustomPacketPayload {
+public record AdvancementTitlesPayload(Map<Identifier, Component> titles) implements CustomPacketPayload {
     public static final Type<AdvancementTitlesPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath("artemiscore", "advancement_titles"));
+            new Type<>(Identifier.fromNamespaceAndPath("artemiscore", "advancement_titles"));
     public static final StreamCodec<ByteBuf, AdvancementTitlesPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC),
+            ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC),
             AdvancementTitlesPayload::titles,
             AdvancementTitlesPayload::new);
 

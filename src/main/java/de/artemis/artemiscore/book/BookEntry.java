@@ -2,7 +2,7 @@ package de.artemis.artemiscore.book;
 
 import de.artemis.artemiscore.book.page.BookPage;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +15,7 @@ import java.util.Optional;
  * @param secret      if locked and true, the entry's name/icon are hidden entirely (shown as
  *                    "???") rather than just greyed out.
  */
-public record BookEntry(ResourceLocation id, ResourceLocation category, Component name, BookIcon icon,
+public record BookEntry(Identifier id, Identifier category, Component name, BookIcon icon,
                          List<BookPage> pages, float textScale,
-                         int sortNum, Optional<ResourceLocation> advancement, boolean secret) {
+                         int sortNum, Optional<Identifier> advancement, boolean secret) {
 }

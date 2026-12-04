@@ -7,7 +7,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
  * side.
  */
 public final class BookMacros {
+    public static final Identifier ENTRY_LINK = Identifier.fromNamespaceAndPath("artemiscore", "entry_link");
     public static final String ENTRY_LINK_PREFIX = "entry:";
     private static final Pattern TOKEN = Pattern.compile("\\$\\(([^)]*)\\)");
 
@@ -114,19 +115,24 @@ public final class BookMacros {
             }
         }
         if (lower.startsWith("l:")) {
-            return style.withUnderlined(true).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, token.substring(2)));
+            Style link = style.withUnderlined(true);
+            try {
+                return link.withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(token.substring(2))));
+            } catch (IllegalArgumentException ignored) {
+                return link;
+            }
         }
         if (lower.startsWith(ENTRY_LINK_PREFIX)) {
             return style.withUnderlined(true).withColor(ChatFormatting.DARK_AQUA)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.CHANGE_PAGE,
-                            ENTRY_LINK_PREFIX + token.substring(ENTRY_LINK_PREFIX.length()).trim()));
+                    .withClickEvent(new ClickEvent.Custom(ENTRY_LINK, java.util.Optional.of(
+                            net.minecraft.nbt.StringTag.valueOf(token.substring(ENTRY_LINK_PREFIX.length()).trim()))));
         }
         if (lower.startsWith("cmd:")) {
             String command = token.substring(4);
             if (!command.startsWith("/")) {
                 command = "/" + command;
             }
-            return style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command));
+            return style.withClickEvent(new ClickEvent.RunCommand(command.substring(1)));
         }
         if (lower.startsWith("item:")) {
             result.append(itemName(token.substring(5)).copy().withStyle(style));
@@ -141,11 +147,11 @@ public final class BookMacros {
     }
 
     private static Component itemName(String idString) {
-        ResourceLocation id = ResourceLocation.tryParse(idString);
+        Identifier id = Identifier.tryParse(idString);
         if (id == null) {
             return Component.literal(idString);
         }
-        Item item = BuiltInRegistries.ITEM.get(id);
+        Item item = BuiltInRegistries.ITEM.getValue(id);
         return new ItemStack(item).getHoverName();
     }
 }

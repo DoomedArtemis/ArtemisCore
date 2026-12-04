@@ -3,7 +3,7 @@ package de.artemis.artemiscore.book.client;
 import de.artemis.artemiscore.book.Book;
 import de.artemis.artemiscore.book.BookLoader;
 import de.artemis.artemiscore.book.BookRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -14,11 +14,11 @@ import java.util.Optional;
 
 /** Re-parses every book id any {@code GuideBookItem} has requested on every resource reload
  *  (including F3+T), so book content is hot-reloadable like any other asset. */
-public final class BookReloadListener extends SimplePreparableReloadListener<Map<ResourceLocation, Book>> {
+public final class BookReloadListener extends SimplePreparableReloadListener<Map<Identifier, Book>> {
     @Override
-    protected Map<ResourceLocation, Book> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<ResourceLocation, Book> loaded = new LinkedHashMap<>();
-        for (ResourceLocation bookId : BookRegistry.requestedBookIds()) {
+    protected Map<Identifier, Book> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+        Map<Identifier, Book> loaded = new LinkedHashMap<>();
+        for (Identifier bookId : BookRegistry.requestedBookIds()) {
             Optional<Book> book = BookLoader.load(resourceManager, bookId);
             book.ifPresent(b -> loaded.put(bookId, b));
         }
@@ -26,7 +26,7 @@ public final class BookReloadListener extends SimplePreparableReloadListener<Map
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, Book> loaded, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, Book> loaded, ResourceManager resourceManager, ProfilerFiller profiler) {
         BookItemBounds.clear();
         BookTextures.clearCaches();
         BookRegistry.clear();

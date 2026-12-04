@@ -15,26 +15,25 @@ import de.artemis.artemiscore.book.page.RelationsPage;
 import de.artemis.artemiscore.book.page.SpotlightPage;
 import de.artemis.artemiscore.book.page.TextPage;
 import de.artemis.artemiscore.book.page.TradePage;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,6 +44,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
+import javax.annotation.Nullable;
 
 import static de.artemis.artemiscore.book.client.BookTheme.Ink.*;
 
@@ -143,7 +143,8 @@ public final class GuideBookScreen extends Screen {
     private BookButton homeTab;
 
     private List<PageColumn> columns = List.of();
-    private final Map<ResourceLocation, Optional<BookRecipeDisplays.Display>> recipeDisplays = new HashMap<>();
+    private final Map<Identifier, Optional<BookRecipeDisplays.Display>> recipeDisplays = new HashMap<>();
+    private int recipeRevision = BookRecipeDisplays.revision();
 
     private record PageColumn(@Nullable BookPage page, int textOffset, List<FormattedCharSequence> lines,
                               @Nullable BookEntryListWidget relations, List<RecipePlacement> recipes) {
@@ -153,7 +154,7 @@ public final class GuideBookScreen extends Screen {
         }
     }
 
-    private record RecipePlacement(RecipePage source, ResourceLocation id, int y, Optional<Component> heading) {}
+    private record RecipePlacement(RecipePage source, Identifier id, int y, Optional<Component> heading) {}
 
     private boolean flipping;
     private boolean homeRequested;
@@ -187,14 +188,13 @@ public final class GuideBookScreen extends Screen {
         retiringBookmarkTabs.clear();
         int left = left();
         int top = top();
-        ResourceLocation atlas = book.texture();
+        Identifier atlas = book.texture();
         theme = BookTheme.load(atlas);
         this.listWidget = new BookEntryListWidget(left + RIGHT_TEXT_X, top + CONTENT_TOP, TEXT_WIDTH, CONTENT_HEIGHT, theme);
         this.leftContentsList = new BookEntryListWidget(left + LEFT_TEXT_X, top + CONTENT_TOP, TEXT_WIDTH, CONTENT_HEIGHT, theme);
         Component searchLabel = Component.translatable("book.artemiscore.search");
         this.searchBox = this.addWidget(new BookSearchBox(font, left + LEFT_TEXT_X, top + CONTENT_TOP,
                 TEXT_WIDTH, searchLabel, theme));
-        searchBox.setMaxLength(100);
         searchBox.setValue(searchQuery);
         searchBox.setResponder(query -> {
             searchQuery = query;
@@ -412,16 +412,15 @@ public final class GuideBookScreen extends Screen {
         return text.toString();
     }
 
-    private void addRecipeSearchText(StringJoiner text, ResourceLocation id) {
+    private void addRecipeSearchText(StringJoiner text, Identifier id) {
         text.add(id.getPath().replace('_', ' ').replace('/', ' '));
         if (minecraft == null || minecraft.level == null) {
             return;
         }
-        minecraft.level.getRecipeManager().byKey(id).ifPresent(holder -> {
-            Recipe<?> recipe = holder.value();
-            text.add(BookText.plain(recipe.getResultItem(minecraft.level.registryAccess()).getHoverName()));
-            for (Ingredient ingredient : recipe.getIngredients()) {
-                for (ItemStack item : ingredient.getItems()) {
+        BookRecipeDisplays.recipe(id).map(RecipeHolder::value).flatMap(BookRecipeDisplays::grid).ifPresent(grid -> {
+            text.add(BookText.plain(grid.result().getHoverName()));
+            for (List<ItemStack> options : grid.ingredients()) {
+                for (ItemStack item : options) {
                     text.add(BookText.plain(item.getHoverName()));
                 }
             }
@@ -476,7 +475,7 @@ public final class GuideBookScreen extends Screen {
         updateControlVisibility();
     }
 
-    private void showEntryById(ResourceLocation entryId) {
+    private void showEntryById(Identifier entryId) {
         BookEntry target = book.entries().get(entryId);
         if (target == null) {
             return;
@@ -684,11 +683,11 @@ public final class GuideBookScreen extends Screen {
 
     @Nullable
     private BookEntry bookmarkEntry(BookBookmarks.Bookmark bookmark) {
-        return unlockedEntry(ResourceLocation.tryParse(bookmark.entryId()));
+        return unlockedEntry(Identifier.tryParse(bookmark.entryId()));
     }
 
     @Nullable
-    private BookEntry unlockedEntry(ResourceLocation id) {
+    private BookEntry unlockedEntry(Identifier id) {
         BookEntry target = id == null ? null : book.entries().get(id);
         if (target == null || !BookUnlocks.isUnlocked(target.advancement())) {
             return null;
@@ -785,7 +784,7 @@ public final class GuideBookScreen extends Screen {
     }
 
     private void drawBookAtlas(GuiGraphics graphics, int left, int top) {
-        graphics.blit(book.texture(), left, top, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, book.texture(), left, top, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
     }
 
     @Override
@@ -800,14 +799,14 @@ public final class GuideBookScreen extends Screen {
         if (flipDestination != null) {
             Runnable destination = flipDestination;
             flipDestination = null;
-            Runnable drawSpread = () -> {
-                drawBookAtlas(graphics, left, top);
-                drawBookContent(graphics, left, top, -1, -1, partialTick, false);
+            java.util.function.Consumer<GuiGraphics> drawSpread = capture -> {
+                drawBookAtlas(capture, left, top);
+                drawBookContent(capture, left, top, -1, -1, partialTick, false);
             };
-            pageTurn.capture(graphics, drawSpread, () -> {
+            pageTurn.capture(drawSpread, capture -> {
                 destination.run();
                 updateControlVisibility();
-                drawSpread.run();
+                drawSpread.accept(capture);
             });
             flipStartMs = Util.getMillis();
         }
@@ -1004,9 +1003,9 @@ public final class GuideBookScreen extends Screen {
         Optional<Component> previousHeading = Optional.empty();
         int bottom = 0;
         for (RecipePage page : pages) {
-            List<ResourceLocation> ids = page.recipe2().map(second -> List.of(page.recipe(), second))
+            List<Identifier> ids = page.recipe2().map(second -> List.of(page.recipe(), second))
                     .orElseGet(() -> List.of(page.recipe()));
-            for (ResourceLocation id : ids) {
+            for (Identifier id : ids) {
                 int height = recipeHeight(id);
                 Optional<Component> heading = page.title().equals(previousHeading) ? Optional.empty() : page.title();
                 int y = bottom + RECIPE_GAP + (heading.isPresent() ? RECIPE_TITLE_HEIGHT : 0);
@@ -1105,7 +1104,7 @@ public final class GuideBookScreen extends Screen {
                 MutableComponent combined = Component.empty();
                 link.text().ifPresent(t -> combined.append(t).append("\n\n"));
                 yield combined.append(link.linkText().copy().withStyle(Style.EMPTY.withUnderlined(true)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link.url()))));
+                        .withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(link.url())))));
             }
             default -> CommonComponents.EMPTY;
         };
@@ -1149,13 +1148,13 @@ public final class GuideBookScreen extends Screen {
         if (lines.isEmpty()) {
             return;
         }
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(scale, scale, 1f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
         for (int line = 0; line < lines.size(); line++) {
             graphics.drawString(this.font, lines.get(line), 0, line * LINE_HEIGHT, theme.color(BODY), false);
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     @Nullable
@@ -1167,7 +1166,7 @@ public final class GuideBookScreen extends Screen {
         }
         int line = Mth.floor(relY / LINE_HEIGHT);
         return line < lines.size()
-                ? font.getSplitter().componentStyleAtWidth(lines.get(line), Mth.floor(relX))
+                ? styleAtWidth(lines.get(line), Mth.floor(relX))
                 : null;
     }
 
@@ -1176,7 +1175,7 @@ public final class GuideBookScreen extends Screen {
     }
 
     private void renderImagePage(GuiGraphics graphics, ImagePage page, int leftX, int y) {
-        List<ResourceLocation> images = page.images();
+        List<Identifier> images = page.images();
         int gap = 4;
         int imageHeight = imageHeight(page);
         int imageWidth = (TEXT_WIDTH - gap * (images.size() - 1)) / images.size();
@@ -1199,18 +1198,18 @@ public final class GuideBookScreen extends Screen {
         if (icon.isTexture()) {
             BookTextures.blitIcon(graphics, icon.texture(), slotX + 2, slotY + 2, 32);
         } else {
-            graphics.pose().pushPose();
-            graphics.pose().translate(slotX + 2, slotY + 2, 0);
-            graphics.pose().scale(2f, 2f, 1f);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(slotX + 2, slotY + 2);
+            graphics.pose().scale(2f, 2f);
             BookItemRenderer.render(graphics, icon.item(), 0, 0, theme.color(ITEM_SHADOW));
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
 
             Component name = BookEntryListWidget.fit(this.font, icon.item().getHoverName(), TEXT_WIDTH);
             graphics.drawString(this.font, name, centerX - this.font.width(name) / 2, slotY + LARGE_SLOT_SIZE + 8, theme.color(HEADING), false);
         }
     }
 
-    private int recipeHeight(ResourceLocation id) {
+    private int recipeHeight(Identifier id) {
         Optional<BookRecipeDisplays.Display> display = recipeDisplay(id);
         if (display.isPresent()) {
             return RECIPE_TITLE_HEIGHT + display.get().height(TEXT_WIDTH, RECIPE_DISPLAY_HEIGHT);
@@ -1218,19 +1217,25 @@ public final class GuideBookScreen extends Screen {
         if (minecraft == null || minecraft.level == null) {
             return LINE_HEIGHT * 3;
         }
-        return minecraft.level.getRecipeManager().byKey(id).map(holder -> {
-            Recipe<?> recipe = holder.value();
-            return RECIPE_TITLE_HEIGHT + recipeGridRows(recipe, recipeGridColumns(recipe)) * SLOT_SIZE;
-        }).orElse(LINE_HEIGHT * 3);
+        return BookRecipeDisplays.recipe(id).map(RecipeHolder::value).flatMap(BookRecipeDisplays::grid)
+                .map(grid -> RECIPE_TITLE_HEIGHT + recipeGridRows(grid) * SLOT_SIZE).orElse(LINE_HEIGHT * 3);
     }
 
-    private Optional<BookRecipeDisplays.Display> recipeDisplay(ResourceLocation id) {
+    private Optional<BookRecipeDisplays.Display> recipeDisplay(Identifier id) {
         return recipeDisplays.computeIfAbsent(id, key -> BookRecipeDisplays.find(key, theme.atlas()));
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (!flipping && recipeRevision != BookRecipeDisplays.revision()) {
+            recipeRevision = BookRecipeDisplays.revision();
+            switch (view) {
+                case PAGE -> showPage(entry, pageIndex);
+                case CATEGORIES -> showContentsRows();
+                case ENTRIES -> { }
+            }
+        }
         if (view == View.PAGE && !flipping) {
             recipeDisplays.values().forEach(display -> display.ifPresent(BookRecipeDisplays.Display::tick));
         }
@@ -1269,7 +1274,7 @@ public final class GuideBookScreen extends Screen {
             y += TRADE_ROW_HEIGHT;
         }
         if (!hovered.isEmpty()) {
-            graphics.renderTooltip(font, hovered, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, hovered, mouseX, mouseY);
         }
     }
 
@@ -1280,16 +1285,12 @@ public final class GuideBookScreen extends Screen {
         graphics.renderItemDecorations(font, stack, slotX + 2, y + 2);
     }
 
-    private static int recipeGridColumns(Recipe<?> recipe) {
-        return recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : Mth.clamp(recipe.getIngredients().size(), 1, 3);
-    }
-
-    private static int recipeGridRows(Recipe<?> recipe, int columns) {
-        return Math.max(1, Mth.positiveCeilDiv(recipe.getIngredients().size(), columns));
+    private static int recipeGridRows(BookRecipeDisplays.Grid grid) {
+        return Math.max(1, Mth.positiveCeilDiv(grid.ingredients().size(), grid.columns()));
     }
 
     /** Draws a recipe centred on the page starting at {@code pageX}; returns the y below it. */
-    private int renderRecipe(GuiGraphics graphics, ResourceLocation recipeId, int pageX, int y,
+    private int renderRecipe(GuiGraphics graphics, Identifier recipeId, int pageX, int y,
                              int mouseX, int mouseY, boolean interactive) {
         Optional<BookRecipeDisplays.Display> preview = recipeDisplay(recipeId);
         if (preview.isPresent()) {
@@ -1302,19 +1303,19 @@ public final class GuideBookScreen extends Screen {
         if (this.minecraft == null || this.minecraft.level == null) {
             return drawWrapped(graphics, Component.translatable("book.artemiscore.no_world"), pageX, y, theme.color(ERROR));
         }
-        Optional<RecipeHolder<?>> holder = this.minecraft.level.getRecipeManager().byKey(recipeId);
+        var holder = BookRecipeDisplays.recipe(recipeId).map(RecipeHolder::value).flatMap(BookRecipeDisplays::grid);
         if (holder.isEmpty()) {
             return drawWrapped(graphics, Component.translatable("book.artemiscore.unknown_recipe", recipeId.toString()), pageX, y, theme.color(ERROR));
         }
-        Recipe<?> recipe = holder.get().value();
-        ItemStack result = recipe.getResultItem(this.minecraft.level.registryAccess());
+        var grid = holder.get();
+        ItemStack result = grid.result();
 
         drawCenteredPageTitle(graphics, result.getHoverName(), pageX, y);
         y += RECIPE_TITLE_HEIGHT;
 
-        List<Ingredient> ingredients = recipe.getIngredients();
-        int columns = recipeGridColumns(recipe);
-        int rows = recipeGridRows(recipe, columns);
+        List<List<ItemStack>> ingredients = grid.ingredients();
+        int columns = grid.columns();
+        int rows = recipeGridRows(grid);
         int gridWidth = columns * SLOT_SIZE;
         int gridHeight = rows * SLOT_SIZE;
         int totalWidth = gridWidth + 6 + ARROW_WIDTH + 6 + SLOT_SIZE;
@@ -1326,9 +1327,9 @@ public final class GuideBookScreen extends Screen {
             int slotX = gridX + (i % columns) * SLOT_SIZE;
             int slotY = y + (i / columns) * SLOT_SIZE;
             BookRecipeArt.slot(graphics, book.texture(), slotX, slotY, SLOT_SIZE);
-            ItemStack[] options = ingredients.get(i).getItems();
-            if (options.length > 0) {
-                ItemStack shown = options[(int) (cycle % options.length)];
+            List<ItemStack> options = ingredients.get(i);
+            if (!options.isEmpty()) {
+                ItemStack shown = options.get((int) (cycle % options.size()));
                 BookItemRenderer.render(graphics, shown, slotX + 2, slotY + 2, theme.color(ITEM_SHADOW));
                 if (interactive && isRecipeSlotHovered(slotX, slotY, mouseX, mouseY)) {
                     hovered = shown;
@@ -1347,7 +1348,7 @@ public final class GuideBookScreen extends Screen {
             hovered = result;
         }
         if (!hovered.isEmpty()) {
-            graphics.renderTooltip(font, hovered, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, hovered, mouseX, mouseY);
         }
         return y + gridHeight;
     }
@@ -1361,29 +1362,58 @@ public final class GuideBookScreen extends Screen {
         return mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE;
     }
 
+    private Style styleAtWidth(FormattedCharSequence line, int x) {
+        float[] width = {0};
+        Style[] hit = {null};
+        line.accept((index, style, codePoint) -> {
+            width[0] += font.getSplitter().stringWidth(FormattedCharSequence.codepoint(codePoint, style));
+            if (width[0] > x) {
+                hit[0] = style;
+                return false;
+            }
+            return true;
+        });
+        return hit[0];
+    }
+
     private void blitAtlas(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
-        graphics.blit(book.texture(), x, y, u, v, width, height, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, book.texture(), x, y, u, v, width, height, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
     }
 
     @Nullable
     private String entryLink(Style style) {
         ClickEvent click = style.getClickEvent();
-        return click != null && click.getAction() == ClickEvent.Action.CHANGE_PAGE
-                && click.getValue().startsWith(BookMacros.ENTRY_LINK_PREFIX)
-                ? click.getValue().substring(BookMacros.ENTRY_LINK_PREFIX.length()) : null;
+        return click instanceof ClickEvent.Custom custom && custom.id().equals(BookMacros.ENTRY_LINK)
+                && custom.payload().orElse(null) instanceof net.minecraft.nbt.StringTag target
+                ? target.value() : null;
     }
 
     @Nullable
-    private ResourceLocation entryLinkId(String target) {
-        return target.contains(":") ? ResourceLocation.tryParse(target)
-                : ResourceLocation.tryBuild(book.id().getNamespace(), target);
+    private Identifier entryLinkId(String target) {
+        return target.contains(":") ? Identifier.tryParse(target)
+                : Identifier.tryBuild(book.id().getNamespace(), target);
     }
 
-    @Override
-    public boolean handleComponentClicked(@Nullable Style style) {
+    private boolean handleComponentClicked(@Nullable Style style, MouseButtonEvent event) {
         String link = style == null ? null : entryLink(style);
         if (link == null) {
-            return super.handleComponentClicked(style);
+            if (style == null) {
+                return false;
+            }
+            if (event.hasShiftDown()) {
+                if (style.getInsertion() != null) {
+                    insertText(style.getInsertion(), false);
+                }
+                return false;
+            }
+            if (style.getClickEvent() == null) {
+                return false;
+            }
+            if (style.getClickEvent() instanceof ClickEvent.OpenUrl url) {
+                return clickUrlAction(minecraft, this, url.uri());
+            }
+            defaultHandleGameClickEvent(style.getClickEvent(), minecraft, this);
+            return true;
         }
         BookEntry target = unlockedEntry(entryLinkId(link));
         if (!flipping && target != null && (view != View.PAGE || entry != target || pageIndex != 0)) {
@@ -1408,13 +1438,16 @@ public final class GuideBookScreen extends Screen {
         BookEntry target = unlockedEntry(entryLinkId(link));
         Component label = target == null ? Component.translatable("book.artemiscore.entry_link_unavailable")
                 : Component.translatable("book.artemiscore.entry_link_open", target.name());
-        setTooltipForNextRenderPass(label);
+        graphics.setTooltipForNextFrame(font, label, mouseX, mouseY);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (flipping) {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return clickWidget(event, doubleClick);
         }
         if (button == 0) {
             if (view == View.PAGE) {
@@ -1430,7 +1463,7 @@ public final class GuideBookScreen extends Screen {
                             && column.page() instanceof RecipePage recipe && recipe.recipe2().isPresent() && recipe.text().isPresent()
                             ? wrappedStyleAtMouse(recipe.text().get(), x, pairedRecipeTextY(recipe), mouseX, mouseY)
                             : styleAtMouse(column.lines(), entry.textScale(), x, y + column.textOffset(), mouseX, mouseY);
-                    if (handleComponentClicked(style)) {
+                    if (handleComponentClicked(style, event)) {
                         return true;
                     }
                 }
@@ -1439,14 +1472,27 @@ public final class GuideBookScreen extends Screen {
                 int y = top() + CONTENT_TOP;
                 Style style = view == View.ENTRIES ? wrappedStyleAtMouse(category.description(), x, y, mouseX, mouseY)
                         : isContentsIntro() ? wrappedStyleAtMouse(book.landingText(), x, y + BELOW_SEARCH, mouseX, mouseY) : null;
-                if (handleComponentClicked(style)
+                if (handleComponentClicked(style, event)
                         || view == View.CATEGORIES && !isContentsIntro() && leftContentsList.mouseClicked(mouseX, mouseY)
                         || listWidget.mouseClicked(mouseX, mouseY)) {
                     return true;
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return clickWidget(event, doubleClick);
+    }
+
+    private boolean clickWidget(MouseButtonEvent event, boolean doubleClick) {
+        for (GuiEventListener widget : children()) {
+            if (widget.mouseClicked(event, doubleClick)) {
+                setFocused(widget);
+                if (event.button() == 0) {
+                    setDragging(true);
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

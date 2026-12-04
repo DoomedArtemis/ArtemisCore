@@ -8,7 +8,7 @@ Use the [GitHub issue forms](https://github.com/DoomedArtemis/ArtemisCore/issues
 
 ## Development setup
 
-1. Fork and clone the repository. Base code and documentation changes on `1.21.1-neoforge`. The `assets` branch hosts repository artwork.
+1. Fork and clone the repository. Base code and documentation changes on `1.21.11-neoforge`. The `assets` branch hosts repository artwork.
 2. Install JDK 21. If you use IntelliJ IDEA, open the repository as a Gradle project and set the Gradle JVM to JDK 21.
 3. Run `./gradlew build` on macOS or Linux, or `.\gradlew.bat build` in PowerShell. The JAR is written to `build/libs/`.
 4. Run `runClient` or `runServer` through the same wrapper for in-game testing.

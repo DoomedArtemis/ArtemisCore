@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -27,7 +27,7 @@ public final class ModelShapes {
     private ModelShapes() {
     }
 
-    public static VoxelShape fromBlockModel(ResourceLocation model) {
+    public static VoxelShape fromBlockModel(Identifier model) {
         String path = "assets/" + model.getNamespace() + "/models/" + model.getPath() + ".json";
         try (InputStream stream = ModelShapes.class.getClassLoader().getResourceAsStream(path)) {
             if (stream == null) {

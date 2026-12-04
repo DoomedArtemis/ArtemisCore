@@ -3,7 +3,7 @@ package de.artemis.artemiscore.example;
 import de.artemis.artemiscore.book.GuideBookItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -16,8 +16,8 @@ public final class ExampleBookMod {
 
     public ExampleBookMod(IEventBus modBus) {
         DeferredRegister.Items items = DeferredRegister.createItems(MOD_ID);
-        var showcase = items.register("showcase", () -> new GuideBookItem(
-                ResourceLocation.fromNamespaceAndPath(MOD_ID, "showcase"), new Item.Properties().stacksTo(1)));
+        var showcase = items.registerItem("showcase", properties -> new GuideBookItem(
+                Identifier.fromNamespaceAndPath(MOD_ID, "showcase"), properties.stacksTo(1)));
         items.register(modBus);
 
         DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);

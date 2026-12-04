@@ -4,8 +4,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A button drawn entirely from the guide book sprite atlas: either a cloth tab poking out of the
@@ -37,7 +39,7 @@ public final class BookButton extends AbstractButton {
         }
     }
 
-    private final ResourceLocation atlas;
+    private final Identifier atlas;
     private final int u;
     private final int hoverU;
     private final int v;
@@ -47,7 +49,7 @@ public final class BookButton extends AbstractButton {
     private final int hoverShiftX;
     private final Runnable onPress;
 
-    private BookButton(ResourceLocation atlas, int x, int y, int width, int height, Component message,
+    private BookButton(Identifier atlas, int x, int y, int width, int height, Component message,
                        int u, int hoverU, int v, int spriteWidth, int spriteHeight, int spriteOffsetX, int hoverShiftX,
                        Runnable onPress) {
         super(x, y, width, height, message);
@@ -64,18 +66,18 @@ public final class BookButton extends AbstractButton {
     }
 
     /** A tab whose clickable area is only the part showing past the cover edge at {@code x}. */
-    public static BookButton tab(ResourceLocation atlas, int x, int y, Tab tab, Component label, Runnable onPress) {
+    public static BookButton tab(Identifier atlas, int x, int y, Tab tab, Component label, Runnable onPress) {
         return new BookButton(atlas, x, y, TAB_SPRITE_WIDTH - TAB_HIDDEN_WIDTH, TAB_HEIGHT, label,
                 TAB_U, TAB_HOVER_U, tab.v, TAB_SPRITE_WIDTH, TAB_HEIGHT, -TAB_HIDDEN_WIDTH, TAB_HOVER_SHIFT, onPress);
     }
 
-    public static BookButton pageCorner(ResourceLocation atlas, int x, int y, boolean next, Component label, Runnable onPress) {
+    public static BookButton pageCorner(Identifier atlas, int x, int y, boolean next, Component label, Runnable onPress) {
         return new BookButton(atlas, x, y, CORNER_SIZE, CORNER_SIZE, label,
                 CORNER_U, CORNER_HOVER_U, next ? CORNER_NEXT_V : CORNER_PREV_V, CORNER_SIZE, CORNER_SIZE, 0, 0, onPress);
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         onPress.run();
     }
 
@@ -85,9 +87,14 @@ public final class BookButton extends AbstractButton {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void handleCursor(GuiGraphics graphics) {
+        // Guidebook controls retain the original mouse cursor.
+    }
+
+    @Override
+    protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         boolean hot = active && isHovered();
-        graphics.blit(atlas, getX() + spriteOffsetX + (hot ? hoverShiftX : 0), getY(),
+        graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, getX() + spriteOffsetX + (hot ? hoverShiftX : 0), getY(),
                 hot ? hoverU : u, v, spriteWidth, spriteHeight, ATLAS_SIZE, ATLAS_SIZE);
     }
 }
