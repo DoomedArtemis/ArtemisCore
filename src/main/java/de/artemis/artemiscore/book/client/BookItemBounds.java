@@ -81,7 +81,7 @@ final class BookItemBounds {
             var layer = model.layers[i];
             gui.pushPose();
             layer.applyTransform(gui.last());
-            for (BakedQuad quad : layer.prepareQuadList()) {
+            for (BakedQuad quad : layer.quads.all()) {
                 includeQuad(bounds, gui.last().pose(), quad);
             }
             gui.popPose();

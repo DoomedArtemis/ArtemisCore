@@ -1,6 +1,6 @@
 # Guidebooks
 
-Artemis Core loads guidebooks from client resources on Minecraft 26.2 with NeoForge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
+Artemis Core loads guidebooks from client resources on Minecraft 26.3 with NeoForge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
 
 - [Open and use a book](#open-and-use-a-book)
 - [Create a book](#create-a-book)

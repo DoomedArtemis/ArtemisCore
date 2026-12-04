@@ -60,7 +60,7 @@ public final class BookNetworking {
                 if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
                     unlocked.add(advancement.id());
                 }
-                advancement.value().display().ifPresent(display -> titles.put(advancement.id(), display.getTitle()));
+                advancement.value().display().ifPresent(display -> titles.put(advancement.id(), display.title()));
             }
             PacketDistributor.sendToPlayer(player, new UnlockSnapshotPayload(unlocked));
             PacketDistributor.sendToPlayer(player, new AdvancementTitlesPayload(titles));

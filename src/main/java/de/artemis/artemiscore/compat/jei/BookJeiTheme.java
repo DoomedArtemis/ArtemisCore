@@ -1,6 +1,6 @@
 package de.artemis.artemiscore.compat.jei;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import de.artemis.artemiscore.book.client.BookRecipeArt;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;

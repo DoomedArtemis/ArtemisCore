@@ -1,5 +1,6 @@
 package de.artemis.artemiscore.book.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.artemis.artemiscore.book.BookIcon;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -107,7 +108,7 @@ final class BookmarkButton extends AbstractButton {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 1 && active && visible && remove != null && isMouseOver(event.x(), event.y())) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && active && visible && remove != null && isMouseOver(event.x(), event.y())) {
             remove.run();
             return true;
         }

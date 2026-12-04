@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'de.artemis.artemiscore'
-version = "${mod_version}-neoforge-mc26.2"
+version = "${mod_version}-neoforge-mc26.3"
 
 base {
     archivesName = 'artemiscore'
@@ -49,11 +49,11 @@ def floraExpansionDevMod = configurations.create('floraExpansionDevMod') {
 }
 
 def supportedTargets = [
-        '26.2': [neo: '26.2.0.67', jei: '30.48.0.244', flora: 'SD7fq1bk']
+        '26.3': [neo: '26.3.0.99', jei: '31.17.0.95', flora: '8V86MFoW']
 ]
 def target = supportedTargets[minecraft_version]
 if (target == null) {
-    throw new GradleException("Unsupported Minecraft version: ${minecraft_version}. Use 26.2.")
+    throw new GradleException("Unsupported Minecraft version: ${minecraft_version}. Use 26.3.")
 }
 def targetNeoForge = providers.gradleProperty('neo_version').getOrElse(target.neo)
 if (!targetNeoForge.startsWith("${minecraft_version}.")) {
