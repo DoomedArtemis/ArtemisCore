@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'de.artemis.artemiscore'
-version = "${mod_version}-neoforge-mc26.1.x"
+version = "${mod_version}-neoforge-mc26.2"
 
 base {
     archivesName = 'artemiscore'
@@ -49,17 +49,14 @@ def floraExpansionDevMod = configurations.create('floraExpansionDevMod') {
 }
 
 def supportedTargets = [
-        '26.1'  : [neo: '26.1.0.19-beta', jei: '29.2.0.21', flora: '4qjsTbm0'],
-        '26.1.1': [neo: '26.1.1.15-beta', jei: '29.4.0.23', flora: 'bhFpWkpu'],
-        '26.1.2': [neo: '26.1.2.130', jei: '29.54.0.123', flora: 'TTOgSBHG']
+        '26.2': [neo: '26.2.0.67', jei: '30.48.0.244', flora: 'SD7fq1bk']
 ]
 def target = supportedTargets[minecraft_version]
 if (target == null) {
-    throw new GradleException("Unsupported Minecraft version: ${minecraft_version}. Use 26.1, 26.1.1, or 26.1.2.")
+    throw new GradleException("Unsupported Minecraft version: ${minecraft_version}. Use 26.2.")
 }
 def targetNeoForge = providers.gradleProperty('neo_version').getOrElse(target.neo)
-def neoForgeMinecraftVersion = minecraft_version == '26.1' ? '26.1.0' : minecraft_version
-if (!targetNeoForge.startsWith("${neoForgeMinecraftVersion}.")) {
+if (!targetNeoForge.startsWith("${minecraft_version}.")) {
     throw new GradleException("NeoForge ${targetNeoForge} does not target Minecraft ${minecraft_version}.")
 }
 def runDirectory = layout.projectDirectory.dir("run/${minecraft_version}")

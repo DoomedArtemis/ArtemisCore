@@ -1,5 +1,6 @@
 package de.artemis.artemiscore.book.client;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.gui.PictureInPictureRendererRegistration;
@@ -43,24 +43,23 @@ final class BookPageTurn {
 
     void capture(Consumer<GuiGraphicsExtractor> drawOutgoing, Consumer<GuiGraphicsExtractor> drawIncoming) {
         Minecraft minecraft = Minecraft.getInstance();
-        RenderTarget main = minecraft.getMainRenderTarget();
+        RenderTarget main = minecraft.gameRenderer.mainRenderTarget();
         if (captureRenderer == null) {
             var game = minecraft.gameRenderer;
-            captureRenderer = new GuiRenderer(captureState, minecraft.renderBuffers().bufferSource(),
-                    game.getSubmitNodeStorage(), game.getFeatureRenderDispatcher(),
-                    pictureInPictureRenderers());
+            captureRenderer = new GuiRenderer(captureState, game.featureRenderDispatcher(), pictureInPictureRenderers());
         }
         if (outgoing == null || outgoing.width != main.width || outgoing.height != main.height) {
             releaseTargets();
-            outgoing = new TextureTarget("Outgoing guidebook spread", main.width, main.height, true);
-            incoming = new TextureTarget("Incoming guidebook spread", main.width, main.height, true);
+            GpuFormat format = main.getColorTexture().getFormat();
+            outgoing = new TextureTarget("Outgoing guidebook spread", main.width, main.height, true, format);
+            incoming = new TextureTarget("Incoming guidebook spread", main.width, main.height, true, format);
         }
         RenderSystem.backupProjectionMatrix();
         try {
             capture(minecraft, outgoing, drawOutgoing);
             capture(minecraft, incoming, drawIncoming);
         } finally {
-            minecraft.mainRenderTarget = main;
+            minecraft.gameRenderer.mainRenderTarget = main;
             RenderSystem.restoreProjectionMatrix();
             captureState.reset();
         }
@@ -68,10 +67,10 @@ final class BookPageTurn {
 
     private void capture(Minecraft minecraft, TextureTarget target, Consumer<GuiGraphicsExtractor> draw) {
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
-                target.getColorTexture(), 0, target.getDepthTexture(), 1);
-        minecraft.mainRenderTarget = target;
+                target.getColorTexture(), GuiRenderer.CLEAR_COLOR, target.getDepthTexture(), 0);
+        minecraft.gameRenderer.mainRenderTarget = target;
         draw.accept(new GuiGraphicsExtractor(minecraft, captureState, -1, -1));
-        captureRenderer.render(minecraft.gameRenderer.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
+        captureRenderer.render();
         captureRenderer.endFrame();
     }
 

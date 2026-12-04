@@ -17,6 +17,6 @@ public final class BookClient {
                     Component.translatable("book.artemiscore.missing", bookId.toString()));
             return;
         }
-        Minecraft.getInstance().setScreen(new GuideBookScreen(book));
+        Minecraft.getInstance().gui.setScreen(new GuideBookScreen(book));
     }
 }

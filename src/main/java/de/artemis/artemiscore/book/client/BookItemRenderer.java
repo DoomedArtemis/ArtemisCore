@@ -14,7 +14,6 @@ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -36,10 +35,6 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     private static final Vector3f KEY_LIGHT = new Vector3f(0.45f, -0.35f, 0.82f).normalize();
     private static final Vector3f FILL_LIGHT = new Vector3f(-0.22f, -0.12f, 0.97f).normalize();
     private GpuBuffer lights;
-
-    private BookItemRenderer(MultiBufferSource.BufferSource buffers) {
-        super(buffers);
-    }
 
     public static void register(RegisterPictureInPictureRenderersEvent event) {
         event.register(State.class, BookItemRenderer::new);
@@ -114,7 +109,7 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack pose) {
+    protected void renderToTexture(State state, PoseStack pose, SubmitNodeCollector submits) {
         pose.scale(1, -1, -1);
         var renderer = Minecraft.getInstance().gameRenderer;
         var previousLights = RenderSystem.getShaderLights();
@@ -127,18 +122,15 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
             }
             RenderSystem.setShaderLights(lights.slice());
         } else {
-            renderer.getLighting().setupFor(state.shadow() || state.item().usesBlockLight()
+            renderer.lighting().setupFor(state.shadow() || state.item().usesBlockLight()
                     ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT);
         }
         try {
-            SubmitNodeCollector submits = renderer.getSubmitNodeStorage();
             if (state.shadow()) {
                 submitShadow(state.item(), pose, submits);
             } else {
                 state.item().submit(pose, submits, 15728880, OverlayTexture.NO_OVERLAY, 0);
             }
-            renderer.getFeatureRenderDispatcher().renderAllFeatures();
-            bufferSource.endBatch();
         } finally {
             RenderSystem.setShaderLights(previousLights);
         }
