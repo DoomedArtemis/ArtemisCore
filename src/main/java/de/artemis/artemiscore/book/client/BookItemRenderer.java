@@ -7,22 +7,21 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.gui.render.state.BlitRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
@@ -32,11 +31,6 @@ import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEven
 import org.joml.Matrix3x2f;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRenderer.State> {
     private static final Vector3f KEY_LIGHT = new Vector3f(0.45f, -0.35f, 0.82f).normalize();
@@ -51,11 +45,11 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
         event.register(State.class, BookItemRenderer::new);
     }
 
-    static void render(GuiGraphics graphics, ItemStack stack, int x, int y, int shadow) {
+    static void render(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int shadow) {
         render(graphics, stack, x, y, shadow, -1);
     }
 
-    static void render(GuiGraphics graphics, ItemStack stack, int x, int y, int shadow, int tint) {
+    static void render(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int shadow, int tint) {
         if (stack.isEmpty()) {
             return;
         }
@@ -153,25 +147,31 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     private static void submitShadow(ItemStackRenderState model, PoseStack pose, SubmitNodeCollector submits) {
         for (int i = 0; i < model.activeLayerCount; i++) {
             var layer = model.layers[i];
-            Map<Identifier, List<BakedQuad>> byAtlas = new LinkedHashMap<>();
-            for (BakedQuad quad : layer.prepareQuadList()) {
-                byAtlas.computeIfAbsent(quad.sprite().atlasLocation(), atlas -> new ArrayList<>()).add(quad);
-            }
+            var shadowQuads = layer.prepareQuadList().stream().map(BookItemRenderer::shadowQuad).toList();
             pose.pushPose();
-            layer.transform.apply(false, pose.last());
-            byAtlas.forEach((atlas, quads) -> submits.submitItem(pose, ItemDisplayContext.GUI, 15728880,
-                    OverlayTexture.NO_OVERLAY, 0, layer.prepareTintLayers(0), quads,
-                    RenderTypes.itemEntityTranslucentCull(atlas), ItemStackRenderState.FoilType.NONE));
+            layer.applyTransform(pose.last());
+            submits.submitItem(pose, ItemDisplayContext.GUI, 15728880, OverlayTexture.NO_OVERLAY, 0,
+                    layer.tintLayers().toIntArray(), shadowQuads, ItemStackRenderState.FoilType.NONE);
             pose.popPose();
         }
+    }
+
+    private static BakedQuad shadowQuad(BakedQuad quad) {
+        var material = quad.materialInfo();
+        var translucent = new BakedQuad.MaterialInfo(material.sprite(), material.layer(),
+                RenderTypes.entityTranslucentCullItemTarget(material.sprite().atlasLocation()),
+                material.tintIndex(), material.shade(), material.lightEmission(), material.ambientOcclusion());
+        return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+                quad.direction(), translucent, quad.bakedNormals(), quad.bakedColors());
     }
 
     @Override
     protected void blitTexture(State state, GuiRenderState gui) {
         var texture = TextureSetup.singleTexture(textureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-        gui.submitBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, texture,
+        gui.addBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, texture,
                 state.pose(), state.x0(), state.y0(), state.x1(), state.y1(), 0, 1, 1, 0,
-                ARGB.scaleRGB(state.tint(), ARGB.alpha(state.tint())), state.scissorArea(), null));
+                ARGB.scaleRGB(BookTheme.lightColor(state.tint()), ARGB.alpha(state.tint())), state.scissorArea(), null));
     }
 
     @Override

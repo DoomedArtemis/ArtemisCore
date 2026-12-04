@@ -13,8 +13,8 @@ public final class BookClient {
     public static void openBook(Identifier bookId) {
         Book book = BookRegistry.get(bookId).orElse(null);
         if (book == null) {
-            Minecraft.getInstance().player.displayClientMessage(
-                    Component.translatable("book.artemiscore.missing", bookId.toString()), true);
+            Minecraft.getInstance().player.sendOverlayMessage(
+                    Component.translatable("book.artemiscore.missing", bookId.toString()));
             return;
         }
         Minecraft.getInstance().setScreen(new GuideBookScreen(book));

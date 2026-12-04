@@ -1,7 +1,7 @@
 package de.artemis.artemiscore.book.client;
 
 import de.artemis.artemiscore.book.BookIcon;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -120,12 +120,12 @@ final class BookmarkButton extends AbstractButton {
     }
 
     @Override
-    protected void handleCursor(GuiGraphics graphics) {
+    protected void handleCursor(GuiGraphicsExtractor graphics) {
         // Guidebook controls retain the original mouse cursor.
     }
 
     @Override
-    protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int x = getX();
         int y = getY();
         if (icon == null) {
@@ -158,13 +158,13 @@ final class BookmarkButton extends AbstractButton {
         }
     }
 
-    private void drawPin(GuiGraphics graphics, int x, int y, boolean highlighted) {
+    private void drawPin(GuiGraphicsExtractor graphics, int x, int y, boolean highlighted) {
         BookTheme.Sprite sprite = pinned ? BookTheme.Sprite.PIN_SELECTED
                 : highlighted ? BookTheme.Sprite.PIN_HOVER : BookTheme.Sprite.PIN;
         theme.draw(graphics, sprite, x, y);
     }
 
-    private void drawTab(GuiGraphics graphics, boolean highlighted) {
+    private void drawTab(GuiGraphicsExtractor graphics, boolean highlighted) {
         theme.drawBookmarkTab(graphics, color, highlighted, bottom, tabLength);
         int iconSize = 16;
         int iconX = (TAB_WIDTH - iconSize) / 2;

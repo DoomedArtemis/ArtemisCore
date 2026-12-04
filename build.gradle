@@ -1,12 +1,12 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.143'
+    id 'net.neoforged.moddev' version '2.0.148'
     id 'idea'
 }
 
 group = 'de.artemis.artemiscore'
-version = "${mod_version}-neoforge-mc${minecraft_version}"
+version = "${mod_version}-neoforge-mc26.1.x"
 
 base {
     archivesName = 'artemiscore'
@@ -33,7 +33,7 @@ repositories {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
@@ -48,24 +48,33 @@ def floraExpansionDevMod = configurations.create('floraExpansionDevMod') {
     transitive = false
 }
 
-def jeiVersion = '27.55.0.122'
-def floraExpansion = 'maven.modrinth:flora-expansion:ppyskmgd'
+def supportedTargets = [
+        '26.1'  : [neo: '26.1.0.19-beta', jei: '29.2.0.21', flora: '4qjsTbm0'],
+        '26.1.1': [neo: '26.1.1.15-beta', jei: '29.4.0.23', flora: 'bhFpWkpu'],
+        '26.1.2': [neo: '26.1.2.130', jei: '29.54.0.123', flora: 'TTOgSBHG']
+]
+def target = supportedTargets[minecraft_version]
+if (target == null) {
+    throw new GradleException("Unsupported Minecraft version: ${minecraft_version}. Use 26.1, 26.1.1, or 26.1.2.")
+}
+def targetNeoForge = providers.gradleProperty('neo_version').getOrElse(target.neo)
+def neoForgeMinecraftVersion = minecraft_version == '26.1' ? '26.1.0' : minecraft_version
+if (!targetNeoForge.startsWith("${neoForgeMinecraftVersion}.")) {
+    throw new GradleException("NeoForge ${targetNeoForge} does not target Minecraft ${minecraft_version}.")
+}
+def runDirectory = layout.projectDirectory.dir("run/${minecraft_version}")
+def floraExpansion = "maven.modrinth:flora-expansion:${target.flora}"
 
 def installClientExampleMods = tasks.register('installClientExampleMods', Copy) {
     from(floraExpansionDevMod) {
         rename { 'flora-expansion-dev.jar' }
     }
-    into(layout.projectDirectory.dir('run/client/mods'))
+    into(runDirectory.dir('client/mods'))
 }
 
 neoForge {
-    version = neo_version
+    version = targetNeoForge
     addModdingDependenciesTo(sourceSets.exampleBook)
-
-    parchment {
-        minecraftVersion = parchment_minecraft_version
-        mappingsVersion = parchment_mappings_version
-    }
 
     mods {
         artemiscore {
@@ -104,7 +113,7 @@ neoForge {
         }
 
         configureEach {
-            gameDirectory = project.layout.projectDirectory.dir("run/${name}")
+            gameDirectory = runDirectory.dir(name)
             systemProperty 'neoforge.enabledGameTestNamespaces', 'artemiscore'
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO
@@ -113,8 +122,8 @@ neoForge {
 }
 
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jeiVersion}"
-    // Flora Expansion 0.5 for NeoForge 1.21.11. The adapter only loads when Flora Expansion is present.
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${target.jei}"
+    // Flora Expansion 0.5 for the selected Minecraft version. The adapter only loads when Flora Expansion is present.
     compileOnly floraExpansion
     add(floraExpansionDevMod.name, floraExpansion)
 }

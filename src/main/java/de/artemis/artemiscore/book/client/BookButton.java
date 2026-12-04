@@ -1,6 +1,6 @@
 package de.artemis.artemiscore.book.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -87,12 +87,12 @@ public final class BookButton extends AbstractButton {
     }
 
     @Override
-    protected void handleCursor(GuiGraphics graphics) {
+    protected void handleCursor(GuiGraphicsExtractor graphics) {
         // Guidebook controls retain the original mouse cursor.
     }
 
     @Override
-    protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         boolean hot = active && isHovered();
         graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, getX() + spriteOffsetX + (hot ? hoverShiftX : 0), getY(),
                 hot ? hoverU : u, v, spriteWidth, spriteHeight, ATLAS_SIZE, ATLAS_SIZE);

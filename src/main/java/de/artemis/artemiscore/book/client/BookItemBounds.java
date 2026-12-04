@@ -2,7 +2,7 @@ package de.artemis.artemiscore.book.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
@@ -80,7 +80,7 @@ final class BookItemBounds {
         for (int i = 0; i < model.activeLayerCount; i++) {
             var layer = model.layers[i];
             gui.pushPose();
-            layer.transform.apply(false, gui.last());
+            layer.applyTransform(gui.last());
             for (BakedQuad quad : layer.prepareQuadList()) {
                 includeQuad(bounds, gui.last().pose(), quad);
             }
@@ -90,7 +90,7 @@ final class BookItemBounds {
     }
 
     private static void includeQuad(Bounds bounds, Matrix4f pose, BakedQuad quad) {
-        TextureAtlasSprite sprite = quad.sprite();
+        TextureAtlasSprite sprite = quad.materialInfo().sprite();
         SpriteMask mask = MASKS.computeIfAbsent(sprite, SpriteMask::new);
         float[] u = new float[4];
         float[] v = new float[4];

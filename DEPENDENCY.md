@@ -1,6 +1,6 @@
 # Using Artemis Core in another mod
 
-For NeoForge 1.21.11 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 21.
+For Minecraft 26.1.x development with NeoForge, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 25.
 
 ```powershell
 .\gradlew.bat publishMavenJavaPublicationToLocalDevelopmentRepository
@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'de.artemis.artemiscore:artemiscore:0.1-neoforge-mc1.21.11'
+    implementation 'de.artemis.artemiscore:artemiscore:0.1-neoforge-mc26.1.x'
 }
 ```
 
@@ -39,3 +39,9 @@ side = "BOTH"
 ```
 
 The version range accepts Artemis Core `0.1` or newer. Players and servers install Artemis Core alongside your mod. On another machine or in CI, publish from a sibling checkout before building the consumer.
+
+
+The default development target is Minecraft 26.1.2. Pass `-Pminecraft_version=26.1` or
+`-Pminecraft_version=26.1.1` to build or run against that patch and select its matching NeoForge
+and development dependencies. The artifact uses the `26.1.x` suffix for every development target. Pass
+`-Pneo_version=<version>` to use another NeoForge build for that same Minecraft patch.

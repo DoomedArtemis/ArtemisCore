@@ -4,9 +4,13 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import de.artemis.artemiscore.book.Book;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -91,18 +95,43 @@ final class BookTheme {
         return inks[ink.ordinal()];
     }
 
-    void draw(GuiGraphics graphics, Sprite sprite, int x, int y) {
+    // Match the previous full-bright GUI lightmap and its framebuffer rounding.
+    static int lightColor(int color) {
+        return ARGB.color(ARGB.alpha(color), lightChannel(ARGB.red(color)),
+                lightChannel(ARGB.green(color)), lightChannel(ARGB.blue(color)));
+    }
+
+    private static int lightChannel(int channel) {
+        return (channel * 247 + 125) / 250;
+    }
+
+    static void drawText(GuiGraphicsExtractor graphics, Font font, String text, int x, int y, int color) {
+        graphics.text(font, text, x, y, lightColor(color), false);
+    }
+
+    static void drawText(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color) {
+        drawText(graphics, font, text.getVisualOrderText(), x, y, color);
+    }
+
+    static void drawText(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int x, int y, int color) {
+        graphics.text(font, sink -> text.accept((index, style, codePoint) -> {
+            var ink = style.getColor();
+            return sink.accept(index, ink == null ? style : style.withColor(lightColor(ink.getValue())), codePoint);
+        }), x, y, lightColor(color), false);
+    }
+
+    void draw(GuiGraphicsExtractor graphics, Sprite sprite, int x, int y) {
         draw(graphics, sprite, x, y, sprite.width, sprite.height);
     }
 
-    void draw(GuiGraphics graphics, Sprite sprite, int x, int y, int width, int height) {
+    void draw(GuiGraphicsExtractor graphics, Sprite sprite, int x, int y, int width, int height) {
         if (width > 0 && height > 0) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, x, y, sprite.u, sprite.v, width, height, sprite.width, sprite.height,
                     BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
         }
     }
 
-    void drawBookmarkTab(GuiGraphics graphics, int color, boolean highlighted, boolean bottom, int length) {
+    void drawBookmarkTab(GuiGraphicsExtractor graphics, int color, boolean highlighted, boolean bottom, int length) {
         int u = (color + (highlighted ? 4 : 0)) * BookmarkButton.TAB_WIDTH;
         int v = bottom ? 328 + BookmarkButton.TAB_HEIGHT - length : 288;
         graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, 0, 0, u, v, BookmarkButton.TAB_WIDTH, length, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);

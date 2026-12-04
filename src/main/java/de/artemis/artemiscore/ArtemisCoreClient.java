@@ -1,6 +1,7 @@
 package de.artemis.artemiscore;
 
 import de.artemis.artemiscore.book.BookMacros;
+import de.artemis.artemiscore.book.BookRegistry;
 import de.artemis.artemiscore.book.client.BookItemRenderer;
 import de.artemis.artemiscore.book.client.BookRecipeDisplays;
 import de.artemis.artemiscore.book.client.BookReloadListener;
@@ -36,8 +37,14 @@ public final class ArtemisCoreClient {
     }
 
     @SubscribeEvent
+    public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        BookReloadListener.reloadWorldBooks(Minecraft.getInstance().getResourceManager());
+    }
+
+    @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         BookRecipeDisplays.setRecipes(RecipeMap.EMPTY);
+        BookRegistry.clear();
     }
 
     @SubscribeEvent

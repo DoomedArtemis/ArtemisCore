@@ -4,7 +4,7 @@ import de.artemis.artemiscore.book.Book;
 import de.artemis.artemiscore.book.BookIcon;
 import de.artemis.artemiscore.book.BookText;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -99,7 +99,7 @@ public final class BookEntryListWidget {
         return compact && row.description().isEmpty() ? COMPACT_ROW_HEIGHT : row.height();
     }
 
-    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
         graphics.enableScissor(x, y, x + width, y + height);
         int rowY = y - scroll;
         int textInset = compact ? 19 : 24;
@@ -122,11 +122,11 @@ public final class BookEntryListWidget {
                 Component name = fit(font, row.name(), compact && row.locked() ? textWidth - 10 : textWidth);
                 int nameColor = theme.color(row.locked() ? BookTheme.Ink.LOCKED : BookTheme.Ink.ROW_NAME);
                 int nameY = rowY + (compact ? (rowHeight - font.lineHeight) / 2 : row.description().isPresent() ? 5 : 6);
-                graphics.drawString(font, obscured ? scramble(name) : name, x + textInset, nameY, nameColor, false);
+                BookTheme.drawText(graphics, font, obscured ? scramble(name) : name, x + textInset, nameY, nameColor);
                 if (row.description().isPresent()) {
                     Component description = fit(font, row.description().get(), textWidth);
                     int descColor = theme.color(row.locked() ? BookTheme.Ink.LOCKED : BookTheme.Ink.MUTED);
-                    graphics.drawString(font, obscured ? scramble(description) : description, x + textInset, rowY + 16, descColor, false);
+                    BookTheme.drawText(graphics, font, obscured ? scramble(description) : description, x + textInset, rowY + 16, descColor);
                 }
                 if (row.locked()) {
                     int lockY = compact ? (rowHeight - 8) / 2 : (rowHeight - 1) / 2 - 6;
@@ -143,7 +143,7 @@ public final class BookEntryListWidget {
     }
 
     /** Tints locked icons using the atlas swatch while preserving the original shape. */
-    private void drawIcon(GuiGraphics graphics, BookIcon icon, int x, int y, int size, boolean locked) {
+    private void drawIcon(GuiGraphicsExtractor graphics, BookIcon icon, int x, int y, int size, boolean locked) {
         int tint = locked ? theme.color(BookTheme.Ink.LOCKED_ICON) : -1;
         if (icon.isTexture()) {
             BookTextures.blitIcon(graphics, icon.texture(), x, y, size, tint);

@@ -4,7 +4,7 @@ import de.artemis.floraexpansion.client.renderer.SaltingRecipeRenderer;
 import de.artemis.floraexpansion.common.recipe.GrindingRecipe;
 import de.artemis.floraexpansion.common.recipe.SaltingRecipe;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -29,7 +29,7 @@ public final class FloraBookRecipes {
     }
 
     private static Display grinding(GrindingRecipe recipe, Identifier atlas) {
-        ItemStack result = recipe.output();
+        ItemStack result = recipe.output().create();
         List<Slot> slots = List.of(new Slot(14, 2, items(recipe.input())), Slot.output(98, 2, result));
         return new Display(result.getHoverName(), atlas, 132, 46, slots, (graphics, time, theme) -> {
             BookRecipeArt.arrow(graphics, atlas, 60, 9);
@@ -38,7 +38,7 @@ public final class FloraBookRecipes {
     }
 
     private static Display salting(SaltingRecipe recipe, Identifier atlas) {
-        ItemStack result = recipe.result();
+        ItemStack result = recipe.result().create();
         ItemStack[] food = items(recipe.ingredient());
         ItemStack[] salt = items(recipe.salt());
         List<Slot> slots = new ArrayList<>();
@@ -56,9 +56,9 @@ public final class FloraBookRecipes {
         }, BookTheme.load(atlas));
     }
 
-    private static void drawLabel(GuiGraphics graphics, Component text, int center, int y, BookTheme theme) {
+    private static void drawLabel(GuiGraphicsExtractor graphics, Component text, int center, int y, BookTheme theme) {
         var font = Minecraft.getInstance().font;
-        graphics.drawString(font, text, center - font.width(text) / 2, y, theme.color(BookTheme.Ink.MUTED), false);
+        BookTheme.drawText(graphics, font, text, center - font.width(text) / 2, y, theme.color(BookTheme.Ink.MUTED));
     }
 
     private static ItemStack[] items(Ingredient ingredient) {
@@ -82,7 +82,7 @@ public final class FloraBookRecipes {
 
     @FunctionalInterface
     private interface Scene {
-        void draw(GuiGraphics graphics, long time, BookTheme theme);
+        void draw(GuiGraphicsExtractor graphics, long time, BookTheme theme);
     }
 
     private record Display(Component title, Identifier atlas, int width, int height, List<Slot> slots,
@@ -97,7 +97,7 @@ public final class FloraBookRecipes {
         }
 
         @Override
-        public void draw(GuiGraphics graphics, int x, int y, int availableWidth, int maxHeight, int mouseX, int mouseY,
+        public void draw(GuiGraphicsExtractor graphics, int x, int y, int availableWidth, int maxHeight, int mouseX, int mouseY,
                          boolean interactive) {
             float scale = scale(availableWidth, maxHeight);
             float left = x + (availableWidth - width * scale) / 2;
@@ -115,7 +115,7 @@ public final class FloraBookRecipes {
                     ItemStack stack = displayed(slot.alternatives(), time);
                     BookItemRenderer.render(graphics, stack, slot.x() + 2, slot.y() + 2,
                             theme.color(BookTheme.Ink.ITEM_SHADOW));
-                    graphics.renderItemDecorations(Minecraft.getInstance().font, stack, slot.x() + 2, slot.y() + 2);
+                    graphics.itemDecorations(Minecraft.getInstance().font, stack, slot.x() + 2, slot.y() + 2);
                     if (interactive && slot.contains(localX, localY)) {
                         hovered = stack;
                     }

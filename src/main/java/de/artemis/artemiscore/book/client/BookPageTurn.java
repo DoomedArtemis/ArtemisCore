@@ -7,12 +7,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.util.Mth;
@@ -41,7 +41,7 @@ final class BookPageTurn {
     private TextureTarget outgoing;
     private TextureTarget incoming;
 
-    void capture(Consumer<GuiGraphics> drawOutgoing, Consumer<GuiGraphics> drawIncoming) {
+    void capture(Consumer<GuiGraphicsExtractor> drawOutgoing, Consumer<GuiGraphicsExtractor> drawIncoming) {
         Minecraft minecraft = Minecraft.getInstance();
         RenderTarget main = minecraft.getMainRenderTarget();
         if (captureRenderer == null) {
@@ -66,16 +66,16 @@ final class BookPageTurn {
         }
     }
 
-    private void capture(Minecraft minecraft, TextureTarget target, Consumer<GuiGraphics> draw) {
+    private void capture(Minecraft minecraft, TextureTarget target, Consumer<GuiGraphicsExtractor> draw) {
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
                 target.getColorTexture(), 0, target.getDepthTexture(), 1);
         minecraft.mainRenderTarget = target;
-        draw.accept(new GuiGraphics(minecraft, captureState, -1, -1));
-        captureRenderer.incrementFrameNumber();
+        draw.accept(new GuiGraphicsExtractor(minecraft, captureState, -1, -1));
         captureRenderer.render(minecraft.gameRenderer.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
+        captureRenderer.endFrame();
     }
 
-    void draw(GuiGraphics graphics, int spine, int top, int bottom, int width, int direction, float progress) {
+    void draw(GuiGraphicsExtractor graphics, int spine, int top, int bottom, int width, int direction, float progress) {
         float guiScale = Minecraft.getInstance().getWindow().getGuiScale();
         float uScale = guiScale / outgoing.width;
         float vScale = guiScale / outgoing.height;
@@ -106,7 +106,7 @@ final class BookPageTurn {
         submit(graphics, front ? outgoing : incoming, mesh);
     }
 
-    private static void drawFlatPage(GuiGraphics graphics, TextureTarget texture, float spine, float edge,
+    private static void drawFlatPage(GuiGraphicsExtractor graphics, TextureTarget texture, float spine, float edge,
                                      int top, int bottom, float uScale, float vScale) {
         float left = Math.min(spine, edge);
         float right = Math.max(spine, edge);
@@ -129,7 +129,7 @@ final class BookPageTurn {
         return new Vertex(x, projectedY, (spine + textureDirection * distance) * uScale, 1 - y * vScale, shade);
     }
 
-    private static void submit(GuiGraphics graphics, TextureTarget target, List<Vertex> vertices) {
+    private static void submit(GuiGraphicsExtractor graphics, TextureTarget target, List<Vertex> vertices) {
         float minX = Float.POSITIVE_INFINITY;
         float minY = Float.POSITIVE_INFINITY;
         float maxX = Float.NEGATIVE_INFINITY;

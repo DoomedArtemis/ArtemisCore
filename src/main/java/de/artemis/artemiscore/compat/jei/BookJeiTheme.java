@@ -10,7 +10,7 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -44,7 +44,7 @@ final class BookJeiTheme {
             switch (method.getName()) {
                 case "setRecipe" -> args[0] = styleBuilder((IRecipeLayoutBuilder) args[0]);
                 case "createRecipeExtras" -> args[0] = styleExtras((IRecipeExtrasBuilder) args[0]);
-                case "draw" -> args[2] = new RecipeInkGraphics((GuiGraphics) args[2], atlas);
+                case "draw" -> args[2] = new RecipeInkGraphics((GuiGraphicsExtractor) args[2], atlas);
                 default -> {}
             }
             return invoke(category, method, args);
@@ -131,21 +131,21 @@ final class BookJeiTheme {
 
     @FunctionalInterface
     private interface Painter {
-        void draw(GuiGraphics graphics, int x, int y);
+        void draw(GuiGraphicsExtractor graphics, int x, int y);
     }
 
     private record Art(int getWidth, int getHeight, Painter painter) implements IDrawable {
         @Override
-        public void draw(GuiGraphics graphics, int x, int y) {
+        public void draw(GuiGraphicsExtractor graphics, int x, int y) {
             painter.draw(graphics, x, y);
         }
     }
 
     /** Some categories paint their own process arrows in the standard neutral gray. */
-    private static final class RecipeInkGraphics extends GuiGraphics {
+    private static final class RecipeInkGraphics extends GuiGraphicsExtractor {
         private final Identifier atlas;
 
-        private RecipeInkGraphics(GuiGraphics original, Identifier atlas) {
+        private RecipeInkGraphics(GuiGraphicsExtractor original, Identifier atlas) {
             super(Minecraft.getInstance(), original.pose(), original.guiRenderState, original.mouseX, original.mouseY);
             this.scissorStack = original.scissorStack;
             this.atlas = atlas;

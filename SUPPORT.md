@@ -4,7 +4,7 @@
 
 <h1 align="center">Artemis Core support</h1>
 
-Artemis Core targets Minecraft 1.21.11 with NeoForge 21.11.x. When it is installed as a dependency, check which Artemis Core version the dependent mod expects.
+Artemis Core targets Minecraft 26.1, 26.1.1, and 26.1.2 with the corresponding NeoForge build. When it is installed as a dependency, check which Artemis Core version the dependent mod expects.
 
 - [Report a bug](https://github.com/DoomedArtemis/ArtemisCore/issues/new?template=bug_report.yml) with the Artemis Core and NeoForge versions, any affected mod, steps to reproduce, and relevant logs.
 - [Request a feature](https://github.com/DoomedArtemis/ArtemisCore/issues/new?template=feature_request.yml) and describe the use case for your mod or resource pack.

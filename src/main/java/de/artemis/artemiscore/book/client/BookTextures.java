@@ -3,7 +3,7 @@ package de.artemis.artemiscore.book.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -19,7 +19,7 @@ import java.util.Optional;
  * Reads the real pixel size of an arbitrary book-page texture once (decoding the PNG header
  * through {@link NativeImage}, not uploading it to the GPU), and caches it - so image/spotlight
  * pages can scale a texture of any shape to fit its slot without distorting it, the way
- * {@code GuiGraphics.blit} would if told to stretch a non-square source into a non-matching box.
+ * {@code GuiGraphicsExtractor.blit} would if told to stretch a non-square source into a non-matching box.
  */
 final class BookTextures {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -55,7 +55,7 @@ final class BookTextures {
 
     /** Draws {@code location} scaled to fit inside the {@code boxWidth x boxHeight} box without
      *  changing its aspect ratio, centered within any leftover space on the narrower axis. */
-    static void blitContained(GuiGraphics graphics, Identifier location, int boxX, int boxY, int boxWidth, int boxHeight) {
+    static void blitContained(GuiGraphicsExtractor graphics, Identifier location, int boxX, int boxY, int boxWidth, int boxHeight) {
         int[] size = sizeOf(location);
         float scale = Math.min(boxWidth / (float) size[0], boxHeight / (float) size[1]);
         int drawWidth = Math.round(size[0] * scale);
@@ -66,11 +66,11 @@ final class BookTextures {
     }
 
     /** Keeps the original scale and centers the visible part of a texture-backed item icon. */
-    static void blitIcon(GuiGraphics graphics, Identifier location, int boxX, int boxY, int size) {
+    static void blitIcon(GuiGraphicsExtractor graphics, Identifier location, int boxX, int boxY, int size) {
         blitIcon(graphics, location, boxX, boxY, size, -1);
     }
 
-    static void blitIcon(GuiGraphics graphics, Identifier location, int boxX, int boxY, int size, int tint) {
+    static void blitIcon(GuiGraphicsExtractor graphics, Identifier location, int boxX, int boxY, int size, int tint) {
         PixelBounds bounds = ICON_BOUNDS.computeIfAbsent(location, BookTextures::readIconBounds);
         float scale = Math.min(size / (float) bounds.width(), size / (float) bounds.height());
         int width = bounds.right() - bounds.left();

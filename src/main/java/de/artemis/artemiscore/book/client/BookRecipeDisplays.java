@@ -1,7 +1,7 @@
 package de.artemis.artemiscore.book.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -33,7 +33,7 @@ public final class BookRecipeDisplays {
 
         default void tick() {}
 
-        void draw(GuiGraphics graphics, int x, int y, int width, int maxHeight, int mouseX, int mouseY,
+        void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int maxHeight, int mouseX, int mouseY,
                   boolean interactive);
     }
 
