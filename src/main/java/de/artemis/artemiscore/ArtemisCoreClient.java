@@ -1,6 +1,7 @@
 package de.artemis.artemiscore;
 
 import de.artemis.artemiscore.book.BookMacros;
+import de.artemis.artemiscore.book.BookRegistry;
 import de.artemis.artemiscore.book.client.BookItemRenderer;
 import de.artemis.artemiscore.book.client.BookRecipeDisplays;
 import de.artemis.artemiscore.book.client.BookReloadListener;
@@ -30,7 +31,7 @@ public final class ArtemisCoreClient implements ClientModInitializer {
         });
 
         BookItemRenderer.register();
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
                 Identifier.fromNamespaceAndPath("artemiscore", "guidebooks"), new BookReloadListener());
         ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) ->
                 BookRecipeDisplays.setRecipes(RecipeMap.create(recipes.recipes())));
@@ -40,7 +41,10 @@ public final class ArtemisCoreClient implements ClientModInitializer {
                 (payload, context) -> BookUnlocks.set(payload.advancement(), payload.unlocked()));
         ClientPlayNetworking.registerGlobalReceiver(AdvancementTitlesPayload.TYPE,
                 (payload, context) -> BookUnlocks.setTitles(payload.titles()));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+                BookReloadListener.reloadWorldBooks(client.getResourceManager()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            BookRegistry.clear();
             BookRecipeDisplays.setRecipes(RecipeMap.EMPTY);
             BookUnlocks.reset(List.of());
             BookUnlocks.setTitles(Map.of());

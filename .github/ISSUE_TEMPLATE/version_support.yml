@@ -18,7 +18,7 @@ body:
     id: minecraft-version
     attributes:
       label: Requested Minecraft Version
-      placeholder: "Example: 1.21.11"
+      placeholder: "Example: 26.1.x"
     validations:
       required: true
 

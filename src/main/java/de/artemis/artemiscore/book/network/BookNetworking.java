@@ -19,7 +19,7 @@ public final class BookNetworking {
     private BookNetworking() {}
 
     public static void register() {
-        var registry = PayloadTypeRegistry.playS2C();
+        var registry = PayloadTypeRegistry.clientboundPlay();
         registry.register(UnlockSnapshotPayload.TYPE, UnlockSnapshotPayload.STREAM_CODEC);
         registry.register(UnlockChangedPayload.TYPE, UnlockChangedPayload.STREAM_CODEC);
         registry.register(AdvancementTitlesPayload.TYPE, AdvancementTitlesPayload.STREAM_CODEC);

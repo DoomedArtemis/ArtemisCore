@@ -1,10 +1,10 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
+    id 'net.fabricmc.fabric-loom' version '1.15.5'
     id 'maven-publish'
 }
 
 group = 'de.artemis.artemiscore'
-version = "${mod_version}-fabric-mc${minecraft_version}"
+version = "${mod_version}-fabric-mc26.1.x"
 
 base {
     archivesName = 'artemiscore'
@@ -28,7 +28,7 @@ repositories {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
@@ -38,6 +38,16 @@ sourceSets {
         compileClasspath += main.output + main.compileClasspath
         runtimeClasspath += main.output + main.runtimeClasspath
     }
+}
+
+def fabricApiVersions = [
+        '26.1'  : '0.145.1+26.1',
+        '26.1.1': '0.145.4+26.1.1',
+        '26.1.2': '0.155.3+26.1.2'
+]
+def targetFabricApi = fabricApiVersions[minecraft_version]
+if (targetFabricApi == null) {
+    throw new GradleException("Unsupported Minecraft version: ${minecraft_version}. Use 26.1, 26.1.1, or 26.1.2.")
 }
 
 loom {
@@ -66,15 +76,15 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${targetFabricApi}"
 
-    modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
+    localRuntime "com.terraformersmc:modmenu:${modmenu_version}"
 
-    def jeiVersion = '27.4.0.17'
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}") { transitive = false }
-    modLocalRuntime("mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}") { transitive = false }
+    compileOnly('mezz.jei:jei-26.1.1-common-api:29.4.0.23') { transitive = false }
+    if (minecraft_version == '26.1.2') {
+        localRuntime('mezz.jei:jei-26.1.2-fabric:29.6.2.38') { transitive = false }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -84,7 +94,6 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('processResources', ProcessResources).configure {
     def metadata = [
             mod_version       : mod_version,
-            minecraft_version : minecraft_version,
             loader_version    : loader_version,
             fabric_api_version: fabric_api_version,
             modmenu_version   : modmenu_version

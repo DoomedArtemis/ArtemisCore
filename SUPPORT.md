@@ -4,7 +4,7 @@
 
 <h1 align="center">Artemis Core support</h1>
 
-Artemis Core targets Minecraft 1.21.11. It requires Fabric Loader 0.19.3 or newer and a compatible Fabric API release starting at 0.141.6+1.21.11. When it is installed as a dependency, check which Artemis Core version the dependent mod expects.
+Artemis Core supports Minecraft 26.1, 26.1.1, and 26.1.2. It requires Fabric Loader 0.19.3 or newer and Fabric API 0.145.1 or newer for your Minecraft version. When it is installed as a dependency, check which Artemis Core version the dependent mod expects.
 
 - [Report a bug](https://github.com/DoomedArtemis/ArtemisCore/issues/new?template=bug_report.yml) with the Artemis Core, Fabric Loader, and Fabric API versions, any affected mod, steps to reproduce, and relevant logs.
 - [Request a feature](https://github.com/DoomedArtemis/ArtemisCore/issues/new?template=feature_request.yml) and describe the use case for your mod or resource pack.

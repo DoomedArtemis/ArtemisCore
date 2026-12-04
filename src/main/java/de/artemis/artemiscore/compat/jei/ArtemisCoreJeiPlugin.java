@@ -7,20 +7,43 @@ import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
+import java.lang.reflect.Method;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public final class ArtemisCoreJeiPlugin implements IModPlugin {
     private static final Identifier ID = Identifier.fromNamespaceAndPath("artemiscore", "guidebook");
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Method SOURCE_RECIPE_IDS = findSourceRecipeIds();
+
+    private static Method findSourceRecipeIds() {
+        try {
+            return IRecipeCategory.class.getMethod("getSourceRecipeIds", Object.class);
+        } catch (NoSuchMethodException ignored) {
+            // The earlier 26.1.x JEI APIs only expose the category's recipe identifier.
+            return null;
+        }
+    }
+
+    private static List<?> sourceRecipeIds(IRecipeCategory<?> category, Object recipe) {
+        if (SOURCE_RECIPE_IDS == null) {
+            return List.of();
+        }
+        try {
+            return (List<?>) SOURCE_RECIPE_IDS.invoke(category, recipe);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not read JEI source recipe IDs", e);
+        }
+    }
 
     @Override
     public Identifier getPluginUid() {
@@ -71,6 +94,11 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
             try {
                 runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).get().forEach(recipe -> {
                     var registered = new RegisteredRecipe<>(category, recipe);
+                    for (Object sourceId : sourceRecipeIds(category, recipe)) {
+                        if (sourceId instanceof Identifier id) {
+                            recipes.putIfAbsent(id, registered);
+                        }
+                    }
                     Identifier id = category.getIdentifier(recipe);
                     if (id != null) {
                         recipes.putIfAbsent(id, registered);
@@ -116,7 +144,7 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
         }
 
         @Override
-        public void draw(GuiGraphics graphics, int x, int y, int width, int maxHeight, int mouseX, int mouseY,
+        public void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int maxHeight, int mouseX, int mouseY,
                          boolean interactive) {
             float scale = scale(width, maxHeight);
             float left = x + (width - layout.getRect().getWidth() * scale) / 2;
