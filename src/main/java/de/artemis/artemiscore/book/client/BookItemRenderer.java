@@ -15,9 +15,9 @@ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
@@ -37,12 +37,8 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     private static final Vector3f FILL_LIGHT = new Vector3f(-0.22f, -0.12f, 0.97f).normalize();
     private GpuBuffer lights;
 
-    private BookItemRenderer(MultiBufferSource.BufferSource buffers) {
-        super(buffers);
-    }
-
     public static void register() {
-        PictureInPictureRendererRegistry.register(context -> new BookItemRenderer(context.bufferSource()));
+        PictureInPictureRendererRegistry.register(context -> new BookItemRenderer());
     }
 
     static void render(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int shadow) {
@@ -114,33 +110,35 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack pose) {
-        pose.scale(1, -1, -1);
-        var renderer = Minecraft.getInstance().gameRenderer;
+    public void prepare(State state, GuiRenderState gui, FeatureRenderDispatcher dispatcher, int guiScale) {
         var previousLights = RenderSystem.getShaderLights();
-        if (state.block()) {
-            if (lights == null) {
-                try (MemoryStack memory = MemoryStack.stackPush()) {
-                    lights = RenderSystem.getDevice().createBuffer(() -> "Guidebook item lights", GpuBuffer.USAGE_UNIFORM,
-                            Std140Builder.onStack(memory, Lighting.UBO_SIZE).putVec3(KEY_LIGHT).putVec3(FILL_LIGHT).get());
-                }
-            }
-            RenderSystem.setShaderLights(lights.slice());
-        } else {
-            renderer.getLighting().setupFor(state.shadow() || state.item().usesBlockLight()
-                    ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT);
-        }
         try {
-            SubmitNodeCollector submits = renderer.getSubmitNodeStorage();
-            if (state.shadow()) {
-                submitShadow(state.item(), pose, submits);
+            if (state.block()) {
+                if (lights == null) {
+                    try (MemoryStack memory = MemoryStack.stackPush()) {
+                        lights = RenderSystem.getDevice().createBuffer(() -> "Guidebook item lights", GpuBuffer.USAGE_UNIFORM,
+                                Std140Builder.onStack(memory, Lighting.UBO_SIZE).putVec3(KEY_LIGHT).putVec3(FILL_LIGHT).get());
+                    }
+                }
+                RenderSystem.setShaderLights(lights.slice());
             } else {
-                state.item().submit(pose, submits, 15728880, OverlayTexture.NO_OVERLAY, 0);
+                Minecraft.getInstance().gameRenderer.lighting().setupFor(state.shadow() || state.item().usesBlockLight()
+                        ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT);
             }
-            renderer.getFeatureRenderDispatcher().renderAllFeatures();
-            bufferSource.endBatch();
+            // Minecraft now draws the submitted geometry after renderToTexture returns.
+            super.prepare(state, gui, dispatcher, guiScale);
         } finally {
             RenderSystem.setShaderLights(previousLights);
+        }
+    }
+
+    @Override
+    protected void renderToTexture(State state, PoseStack pose, SubmitNodeCollector submits) {
+        pose.scale(1, -1, -1);
+        if (state.shadow()) {
+            submitShadow(state.item(), pose, submits);
+        } else {
+            state.item().submit(pose, submits, 15728880, OverlayTexture.NO_OVERLAY, 0);
         }
     }
 

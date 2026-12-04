@@ -139,11 +139,21 @@ public final class BookMacros {
             return style;
         }
 
-        ChatFormatting formatting = ChatFormatting.getByName(lower);
+        ChatFormatting formatting = chatFormatting(lower);
         if (formatting != null) {
             return style.withColor(formatting);
         }
         return style;
+    }
+
+    private static ChatFormatting chatFormatting(String name) {
+        String clean = name.replaceAll("[^a-z]", "");
+        for (ChatFormatting formatting : ChatFormatting.values()) {
+            if (formatting.name().toLowerCase(Locale.ROOT).replace("_", "").equals(clean)) {
+                return formatting;
+            }
+        }
+        return null;
     }
 
     private static Component itemName(String idString) {

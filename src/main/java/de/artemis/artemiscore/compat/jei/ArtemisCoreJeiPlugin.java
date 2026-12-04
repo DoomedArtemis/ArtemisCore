@@ -29,7 +29,7 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
         try {
             return IRecipeCategory.class.getMethod("getSourceRecipeIds", Object.class);
         } catch (NoSuchMethodException ignored) {
-            // The earlier 26.1.x JEI APIs only expose the category's recipe identifier.
+            // The older JEI APIs only expose the category's recipe identifier.
             return null;
         }
     }
