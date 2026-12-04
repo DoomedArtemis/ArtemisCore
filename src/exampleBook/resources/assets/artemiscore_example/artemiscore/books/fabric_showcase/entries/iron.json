@@ -1,0 +1,18 @@
+{
+  "name": "Smelting Iron",
+  "category": "artemiscore_example:exploration",
+  "icon": "minecraft:iron_ingot",
+  "sortnum": 1,
+  "advancement": "minecraft:story/smelt_iron",
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "recipe": "minecraft:iron_ingot_from_smelting_raw_iron"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "item": "minecraft:iron_ingot",
+      "text": "Use iron for tools, armor, and buckets."
+    }
+  ]
+}

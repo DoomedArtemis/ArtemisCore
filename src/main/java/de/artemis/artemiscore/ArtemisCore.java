@@ -1,7 +1,11 @@
 package de.artemis.artemiscore;
 
-import net.neoforged.fml.common.Mod;
+import de.artemis.artemiscore.book.network.BookNetworking;
+import net.fabricmc.api.ModInitializer;
 
-@Mod("artemiscore")
-public final class ArtemisCore {
+public final class ArtemisCore implements ModInitializer {
+    @Override
+    public void onInitialize() {
+        BookNetworking.register();
+    }
 }

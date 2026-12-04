@@ -1,6 +1,6 @@
 # Using Artemis Core in another mod
 
-For NeoForge 1.21.1 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 21.
+For Fabric 1.21.1 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 21.
 
 ```powershell
 .\gradlew.bat publishMavenJavaPublicationToLocalDevelopmentRepository
@@ -21,21 +21,12 @@ repositories {
 }
 
 dependencies {
-    implementation 'de.artemis.artemiscore:artemiscore:0.1-neoforge-mc1.21.1'
+    modImplementation 'de.artemis.artemiscore:artemiscore:0.1-fabric-mc1.21.1'
 }
 ```
 
-Reload the consumer project in IntelliJ. ModDevGradle picks up the mod from the runtime classpath. If you republish the same version, run the consumer's Gradle task with `--refresh-dependencies` to refresh a cached copy. When updating to a new version, update the dependency coordinate to match the published version.
+Reload the consumer project in IntelliJ. Fabric Loom remaps the published mod to your development mappings and loads it at runtime. If you republish the same version, run the consumer's Gradle task with `--refresh-dependencies` to refresh a cached copy. When updating to a new version, update the dependency coordinate to match the published version.
 
-If your mod requires Artemis Core, add this to its `META-INF/neoforge.mods.toml`, replacing `your_mod_id` with its mod ID.
+If your mod requires Artemis Core, add `"artemiscore": ">=0.1"` to the `depends` object in your `fabric.mod.json`.
 
-```toml
-[[dependencies.your_mod_id]]
-modId = "artemiscore"
-type = "required"
-versionRange = "[0.1,)"
-ordering = "NONE"
-side = "BOTH"
-```
-
-The version range accepts Artemis Core `0.1` or newer. Players and servers install Artemis Core alongside your mod. On another machine or in CI, publish from a sibling checkout before building the consumer.
+The version range accepts Artemis Core `0.1` or newer. Players and servers install Artemis Core and Fabric API alongside your mod. On another machine or in CI, publish from a sibling checkout before building the consumer.

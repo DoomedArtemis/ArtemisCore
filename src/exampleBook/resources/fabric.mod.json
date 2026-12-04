@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "artemiscore_example",
+  "version": "1.0.0",
+  "name": "Artemis Core Example Book",
+  "description": "Guidebook showcase for the Artemis Core development client.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["de.artemis.artemiscore.example.ExampleBookMod"]
+  },
+  "depends": {
+    "artemiscore": ">=0.1",
+    "minecraft": "1.21.1"
+  }
+}

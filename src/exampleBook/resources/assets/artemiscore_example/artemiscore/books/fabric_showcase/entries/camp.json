@@ -1,0 +1,36 @@
+{
+  "name": "Setting Up Camp",
+  "category": "artemiscore_example:survival",
+  "icon": "minecraft:campfire",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "text": "Set up camp near wood and water. Build a crafting table and gather sticks before you head underground."
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "item": "minecraft:campfire",
+      "text": "A campfire cooks up to four items at once."
+    },
+    {
+      "type": "artemiscore:recipe",
+      "recipe": "minecraft:crafting_table",
+      "recipe2": "minecraft:campfire"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "Where to go next",
+      "entries": [
+        "artemiscore_example:trading",
+        "artemiscore_example:stone"
+      ]
+    },
+    {
+      "type": "artemiscore:link",
+      "title": "Guidebook documentation",
+      "url": "https://github.com/DoomedArtemis/ArtemisCore/blob/1.21.1-fabric/GUIDEBOOK.md",
+      "link_text": "Read the guidebook documentation"
+    }
+  ]
+}

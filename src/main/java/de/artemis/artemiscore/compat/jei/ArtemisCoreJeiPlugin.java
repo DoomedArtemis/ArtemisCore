@@ -3,7 +3,6 @@ package de.artemis.artemiscore.compat.jei;
 import com.mojang.logging.LogUtils;
 import de.artemis.artemiscore.book.client.BookRecipeDisplays;
 import mezz.jei.api.IModPlugin;
-import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -19,7 +18,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-@JeiPlugin
 public final class ArtemisCoreJeiPlugin implements IModPlugin {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("artemiscore", "guidebook");
     private static final Logger LOGGER = LogUtils.getLogger();

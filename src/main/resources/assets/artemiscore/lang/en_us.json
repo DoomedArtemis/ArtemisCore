@@ -1,4 +1,7 @@
 {
+  "artemiscore.link.discord": "Discord",
+  "artemiscore.link.github": "GitHub",
+  "artemiscore.link.youtube": "YouTube",
   "book.artemiscore.no_world": "Recipes aren't available outside a world.",
   "book.artemiscore.unknown_recipe": "Unknown recipe: %s",
   "book.artemiscore.missing": "No guide book is registered for %s",

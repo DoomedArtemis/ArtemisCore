@@ -15,7 +15,6 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Vector3f;
 
 final class BookItemRenderer {
@@ -63,7 +62,7 @@ final class BookItemRenderer {
             // Repeat the GUI model transform one pixel down and right, behind the actual item.
             pose.translate(x + 9, y + 9, 110);
             pose.scale(16f, -16f, 16f);
-            model = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.GUI, false);
+            model.getTransforms().getTransform(ItemDisplayContext.GUI).apply(false, pose);
             if (model.isCustomRenderer()) {
                 return;
             }
@@ -74,9 +73,7 @@ final class BookItemRenderer {
                     FastColor.ARGB32.blue(color) / 255f, FastColor.ARGB32.alpha(color) / 255f);
             try {
                 var buffer = graphics.bufferSource().getBuffer(SHADOW_LAYER);
-                for (BakedModel pass : model.getRenderPasses(stack, true)) {
-                    renderer.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffer);
-                }
+                renderer.renderModelLists(model, stack, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffer);
                 graphics.flush();
             } finally {
                 RenderSystem.setShaderColor(previousColor[0], previousColor[1], previousColor[2], previousColor[3]);

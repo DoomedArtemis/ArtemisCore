@@ -1,0 +1,5 @@
+{
+  "name": "Survival Field Guide",
+  "landing_text": "Start by $(entry:camp)setting up camp$(). Search for an item or turn past the chapters for the complete index. Use the ribbon to bookmark a page.",
+  "center_title_on_first_page": true
+}

@@ -5,7 +5,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -121,6 +121,6 @@ final class BookBookmarks {
     }
 
     private static Path file() {
-        return FMLPaths.CONFIGDIR.get().resolve("artemiscore").resolve("bookmarks.json");
+        return FabricLoader.getInstance().getConfigDir().resolve("artemiscore").resolve("bookmarks.json");
     }
 }

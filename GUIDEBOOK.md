@@ -1,6 +1,6 @@
 # Guidebooks
 
-Artemis Core loads guidebooks from client resources on Minecraft 1.21.1 with NeoForge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
+Artemis Core loads guidebooks from client resources on Minecraft 1.21.1 with Fabric. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
 
 - [Open and use a book](#open-and-use-a-book)
 - [Create a book](#create-a-book)
@@ -23,35 +23,25 @@ Click the ribbon at the top of an entry page to pin it. Click a bookmark tab to 
 
 ### Try the example
 
-From the Artemis Core checkout, run `.\gradlew.bat runClient` on Windows or `./gradlew runClient` on macOS and Linux with JDK 21. The development run loads the example and its Flora Expansion dependency. In a Creative world, find the book in the **Flora Expansion Field Guide** tab or use `/give @s artemiscore_example:showcase` with commands enabled. The example uses the core atlas, a vanilla item model, and existing Flora Expansion assets. [Example resources](src/exampleBook/resources/assets/artemiscore_example)
+From the Artemis Core checkout, run `.\gradlew.bat runClient` on Windows or `./gradlew runClient` on macOS and Linux with JDK 21. The development run loads the Survival Field Guide. In a Creative world, find the book in the **Survival Field Guide** tab or use `/give @s artemiscore_example:showcase` with commands enabled. The example uses the core atlas and vanilla assets. [Example resources](src/exampleBook/resources/assets/artemiscore_example)
 
 ## Create a book
 
-Add Artemis Core to your mod's compile and runtime dependencies. Add a required NeoForge dependency in `src/main/resources/META-INF/neoforge.mods.toml`, using your mod ID and the version range you support.
+Add Artemis Core to your mod's compile and runtime dependencies. Add `"artemiscore": ">=0.1"` to the `depends` object in your `src/main/resources/fabric.mod.json`.
 
-```toml
-[[dependencies.example]]
-modId = "artemiscore"
-type = "required"
-versionRange = "[0.1.0,)"
-ordering = "AFTER"
-side = "BOTH"
-```
-
-In your mod constructor, register a `GuideBookItem` on the mod event bus. Its constructor requests the book ID so Artemis Core loads it during the client resource reload. The item registry ID and book ID can differ.
+In your Fabric `ModInitializer`, register a `GuideBookItem` in the item registry. Its constructor requests the book ID so Artemis Core loads it during the client resource reload. The item registry ID and book ID can differ.
 
 ```java
 import de.artemis.artemiscore.book.GuideBookItem;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-// Inside the mod constructor, where modBus is the IEventBus
-var items = DeferredRegister.createItems("example");
-var fieldGuide = items.register("field_guide", () -> new GuideBookItem(
-        ResourceLocation.fromNamespaceAndPath("example", "field_guide"),
-        new Item.Properties().stacksTo(1)));
-items.register(modBus);
+// Inside onInitialize(), using Mojang mappings
+var id = ResourceLocation.fromNamespaceAndPath("example", "field_guide");
+var fieldGuide = Registry.register(BuiltInRegistries.ITEM, id,
+        new GuideBookItem(id, new Item.Properties().stacksTo(1)));
 ```
 
 Give the item a model and a language name as with any other registered item. Use `{"parent": "minecraft:item/written_book"}` in `models/item/field_guide.json` to reuse the vanilla icon. Add the item to a creative tab, give it with `/give @s example:field_guide`, or supply it through your mod's recipes or loot. [Working item registration](src/exampleBook/java/de/artemis/artemiscore/example/ExampleBookMod.java)
@@ -264,7 +254,7 @@ The game server controls advancement progress. Install the mod that defines your
 
 A resource pack can override a book's JSON, translations, or textures using the original namespace and paths. Keep the existing book ID so its item still finds it. A new book ID needs an item or code that requests it.
 
-An add-on can contribute chapters and entries to another book. Mirror the book's path under your own namespace. For the Flora example, put add-on entries in `assets/myaddon/artemiscore/books/showcase/entries/`. Use the source book's category ID, such as `artemiscore_example:farming`, or create a category under the add-on's `categories/` directory and reference `myaddon:<category>`. The original namespace supplies `book.json`. The add-on's entries retain its own namespace, so use full IDs to link to them from the original book.
+An add-on can contribute chapters and entries to another book. Mirror the book's path under your own namespace. For the Survival Field Guide, put add-on entries in `assets/myaddon/artemiscore/books/fabric_showcase/entries/`. Use the source book's category ID, such as `artemiscore_example:survival`, or create a category under the add-on's `categories/` directory and reference `myaddon:<category>`. The original namespace supplies `book.json`. The add-on's entries retain its own namespace, so use full IDs to link to them from the original book.
 
 Recipes, items, and advancements referenced by a book must be available in the environment where players read it. Put book JSON and its language files under `assets/`. Supply gameplay recipes and advancements through the appropriate mod or datapack.
 
@@ -293,9 +283,9 @@ Reopen the book after switching or reloading a resource pack. Keeping the stock 
 
 ## Custom recipe previews
 
-Artemis Core has native previews for Flora Expansion's animated salting tub and hand mill with no JEI runtime dependency. Other mods can register a client-side renderer for a custom recipe class and use the same `artemiscore:recipe` JSON as for any other recipe.
+Mods can register a client-side renderer for a custom recipe class and use the same `artemiscore:recipe` JSON as for any other recipe. Native and registered previews work without JEI.
 
-Call `BookRecipeDisplays.register(MyRecipe.class, (recipe, atlas) -> new MyBookDisplay(recipe, atlas))` during client initialization. The first argument is the concrete class of the synced recipe. The factory receives that recipe and the current book atlas. Implement `BookRecipeDisplays.Display` with a title, a height that fits the supplied bounds, and a draw method that lays out the preview within those bounds. Honor the `interactive` flag when showing hover effects. Reuse `BookRecipeArt.slot`, `arrow`, and `processInk` for book-styled controls. [Flora preview implementation](src/main/java/de/artemis/artemiscore/book/client/FloraBookRecipes.java)
+Call `BookRecipeDisplays.register(MyRecipe.class, (recipe, atlas) -> new MyBookDisplay(recipe, atlas))` during client initialization. The first argument is the concrete class of the synced recipe. The factory receives that recipe and the current book atlas. Implement `BookRecipeDisplays.Display` with a title, a height that fits the supplied bounds, and a draw method that lays out the preview within those bounds. Honor the `interactive` flag when showing hover effects. Reuse `BookRecipeArt.slot`, `arrow`, and `processInk` for book-styled controls.
 
 If installed, JEI can provide previews for custom recipes registered with it under resolvable recipe IDs. The book tries a native preview first, then the optional JEI lookup, then the normal ingredient and output layout for a recipe known to the world. If your book must work with a custom preview on a client without JEI, register a native display.
 

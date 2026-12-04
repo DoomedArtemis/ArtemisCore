@@ -15,7 +15,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-3C8527?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft 1.21.1">
   &nbsp;&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Loader-NeoForge-6C47FF?style=for-the-badge" alt="NeoForge">
+  <img src="https://img.shields.io/badge/Loader-Fabric-6C47FF?style=for-the-badge" alt="Fabric">
 </p>
 
 <br>
@@ -79,7 +79,7 @@
 </p>
 
 <p align="center">
-  Thanks to the NeoForged team and the Minecraft modding community for the tools, documentation, and feedback.
+  Thanks to the Fabric team and the Minecraft modding community for the tools, documentation, and feedback.
 </p>
 
 <p align="center">

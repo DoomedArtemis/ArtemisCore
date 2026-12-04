@@ -1,0 +1,24 @@
+{
+  "name": "Village Trading",
+  "category": "artemiscore_example:survival",
+  "icon": "minecraft:emerald",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:trade",
+      "title": "Farmer Trade",
+      "text": "A farmer can buy wheat for emeralds.",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:wheat",
+            "count": 20
+          },
+          "result": {
+            "id": "minecraft:emerald"
+          }
+        }
+      ]
+    }
+  ]
+}

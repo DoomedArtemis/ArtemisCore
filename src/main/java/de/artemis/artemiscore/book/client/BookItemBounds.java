@@ -11,7 +11,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -80,33 +79,31 @@ final class BookItemBounds {
         if (OFFSETS.size() >= CACHE_LIMIT) {
             OFFSETS.clear();
         }
-        Offset measured = measure(model, stack);
+        Offset measured = measure(model);
         OFFSETS.put(key, measured);
         return measured;
     }
 
-    private static Offset measure(BakedModel model, ItemStack stack) {
+    private static Offset measure(BakedModel model) {
         PoseStack gui = new PoseStack();
         gui.scale(16, -16, 16);
-        BakedModel transformed = ClientHooks.handleCameraTransforms(gui, model, ItemDisplayContext.GUI, false);
-        if (transformed.isCustomRenderer()) {
+        model.getTransforms().getTransform(ItemDisplayContext.GUI).apply(false, gui);
+        if (model.isCustomRenderer()) {
             return CENTERED;
         }
         gui.translate(-0.5f, -0.5f, -0.5f);
         Matrix4f pose = gui.last().pose();
         Bounds bounds = new Bounds();
         RandomSource random = RandomSource.create(42);
-        for (BakedModel pass : transformed.getRenderPasses(stack, true)) {
-            for (Direction face : Direction.values()) {
-                random.setSeed(42);
-                for (BakedQuad quad : pass.getQuads(null, face, random)) {
-                    includeQuad(bounds, pose, quad);
-                }
-            }
+        for (Direction face : Direction.values()) {
             random.setSeed(42);
-            for (BakedQuad quad : pass.getQuads(null, null, random)) {
+            for (BakedQuad quad : model.getQuads(null, face, random)) {
                 includeQuad(bounds, pose, quad);
             }
+        }
+        random.setSeed(42);
+        for (BakedQuad quad : model.getQuads(null, null, random)) {
+            includeQuad(bounds, pose, quad);
         }
         return bounds.offset();
     }

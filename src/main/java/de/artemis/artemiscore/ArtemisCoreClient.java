@@ -2,32 +2,38 @@ package de.artemis.artemiscore;
 
 import de.artemis.artemiscore.book.BookMacros;
 import de.artemis.artemiscore.book.client.BookReloadListener;
-import de.artemis.artemiscore.book.client.FloraBookRecipes;
+import de.artemis.artemiscore.book.client.BookUnlocks;
+import de.artemis.artemiscore.book.network.AdvancementTitlesPayload;
+import de.artemis.artemiscore.book.network.UnlockChangedPayload;
+import de.artemis.artemiscore.book.network.UnlockSnapshotPayload;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraft.server.packs.PackType;
 
-/** Dist.CLIENT-only, so this class (and everything it touches) is never loaded on a dedicated server. */
-@EventBusSubscriber(modid = "artemiscore", value = Dist.CLIENT)
-public final class ArtemisCoreClient {
-    static {
+import java.util.List;
+import java.util.Map;
+
+public final class ArtemisCoreClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
         BookMacros.setPlayerNameSupplier(() -> {
             var player = Minecraft.getInstance().player;
             return player != null ? player.getGameProfile().getName() : "Player";
         });
-    }
 
-    private ArtemisCoreClient() {
-    }
-
-    @SubscribeEvent
-    public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
-        if (ModList.get().isLoaded("floraexpansion")) {
-            FloraBookRecipes.register();
-        }
-        event.registerReloadListener(new BookReloadListener());
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new BookReloadListener());
+        ClientPlayNetworking.registerGlobalReceiver(UnlockSnapshotPayload.TYPE,
+                (payload, context) -> BookUnlocks.reset(payload.unlocked()));
+        ClientPlayNetworking.registerGlobalReceiver(UnlockChangedPayload.TYPE,
+                (payload, context) -> BookUnlocks.set(payload.advancement(), payload.unlocked()));
+        ClientPlayNetworking.registerGlobalReceiver(AdvancementTitlesPayload.TYPE,
+                (payload, context) -> BookUnlocks.setTitles(payload.titles()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            BookUnlocks.reset(List.of());
+            BookUnlocks.setTitles(Map.of());
+        });
     }
 }

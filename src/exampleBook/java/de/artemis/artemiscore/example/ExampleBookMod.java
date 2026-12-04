@@ -1,31 +1,29 @@
 package de.artemis.artemiscore.example;
 
 import de.artemis.artemiscore.book.GuideBookItem;
-import net.minecraft.core.registries.Registries;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-@Mod(ExampleBookMod.MOD_ID)
-public final class ExampleBookMod {
+public final class ExampleBookMod implements ModInitializer {
     public static final String MOD_ID = "artemiscore_example";
 
-    public ExampleBookMod(IEventBus modBus) {
-        DeferredRegister.Items items = DeferredRegister.createItems(MOD_ID);
-        var showcase = items.register("showcase", () -> new GuideBookItem(
-                ResourceLocation.fromNamespaceAndPath(MOD_ID, "showcase"), new Item.Properties().stacksTo(1)));
-        items.register(modBus);
-
-        DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
-        tabs.register("showcase", () -> CreativeModeTab.builder()
+    @Override
+    public void onInitialize() {
+        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "showcase");
+        var bookId = FabricLoader.getInstance().isModLoaded("floraexpansion")
+                ? id : ResourceLocation.fromNamespaceAndPath(MOD_ID, "fabric_showcase");
+        var showcase = Registry.register(BuiltInRegistries.ITEM, id,
+                new GuideBookItem(bookId, new Item.Properties().stacksTo(1)));
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.artemiscore_example.showcase"))
-                .icon(() -> showcase.get().getDefaultInstance())
-                .displayItems((parameters, output) -> output.accept(showcase.get()))
+                .icon(showcase::getDefaultInstance)
+                .displayItems((parameters, output) -> output.accept(showcase))
                 .build());
-        tabs.register(modBus);
     }
 }

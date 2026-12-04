@@ -1,0 +1,21 @@
+{
+  "name": "Stone and Deepslate",
+  "category": "artemiscore_example:exploration",
+  "icon": "minecraft:stone",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:image",
+      "images": [
+        "minecraft:textures/block/stone.png",
+        "minecraft:textures/block/deepslate.png"
+      ],
+      "text": "Deepslate becomes more common deeper underground.",
+      "border": true
+    },
+    {
+      "type": "artemiscore:recipe",
+      "recipe": "minecraft:stone_pickaxe"
+    }
+  ]
+}

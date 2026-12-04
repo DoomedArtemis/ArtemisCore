@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 final class BookmarkButton extends AbstractButton {
     static final int TAB_WIDTH = 22;

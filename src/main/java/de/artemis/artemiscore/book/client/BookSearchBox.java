@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
-final class BookSearchBox extends EditBox {
+public final class BookSearchBox extends EditBox {
     static final int HEIGHT = 20;
     private static final int LEFT_INSET = 20;
     private static final int RIGHT_INSET = 6;
@@ -16,7 +16,6 @@ final class BookSearchBox extends EditBox {
         super(font, x + LEFT_INSET, y + TEXT_TOP, width - LEFT_INSET - RIGHT_INSET, HEIGHT - TEXT_TOP, label);
         this.theme = theme;
         setBordered(false);
-        setTextShadow(false);
         setTextColor(theme.color(BookTheme.Ink.SEARCH));
         setHint(label.copy().withStyle(style -> style.withColor(theme.color(BookTheme.Ink.SEARCH_HINT) & 0xFFFFFF)));
     }

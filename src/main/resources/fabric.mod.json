@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "artemiscore",
+  "version": "${mod_version}",
+  "name": "Artemis Core",
+  "description": "A shared core library for Doomed_Artemis's Minecraft mods.",
+  "authors": ["DoomedArtemis"],
+  "contact": {
+    "homepage": "https://github.com/DoomedArtemis/ArtemisCore",
+    "sources": "https://github.com/DoomedArtemis/ArtemisCore",
+    "issues": "https://github.com/DoomedArtemis/ArtemisCore/issues",
+    "discord": "https://discord.intelligence-modding.de",
+    "github": "https://github.com/IntelligenceModding",
+    "youtube": "https://www.youtube.com/@intelligencemodding4093"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["de.artemis.artemiscore.ArtemisCore"],
+    "client": ["de.artemis.artemiscore.ArtemisCoreClient"],
+    "jei_mod_plugin": ["de.artemis.artemiscore.compat.jei.ArtemisCoreJeiPlugin"]
+  },
+  "accessWidener": "artemiscore.accesswidener",
+  "mixins": ["artemiscore.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21"
+  },
+  "suggests": {
+    "jei": "*",
+    "modmenu": ">=${modmenu_version}"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "artemiscore.link.discord": "https://discord.intelligence-modding.de",
+        "artemiscore.link.github": "https://github.com/IntelligenceModding",
+        "artemiscore.link.youtube": "https://www.youtube.com/@intelligencemodding4093"
+      }
+    }
+  }
+}
