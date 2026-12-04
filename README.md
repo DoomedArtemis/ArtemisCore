@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Artemis Core is a NeoForge library mod for Minecraft 1.21.1. It provides shared guidebook, model shape, and cave generation utilities for other mods.
+  Artemis Core is a NeoForge library mod for Minecraft. It provides shared guidebook, model shape, and cave generation utilities for other mods.
 </p>
 
 <br>
