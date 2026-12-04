@@ -46,7 +46,7 @@ public final class BookLoader {
 
     public static Optional<Book> load(ResourceManager manager, ResourceLocation bookId) {
         String base = "artemiscore/books/" + bookId.getPath();
-        ResourceLocation bookJsonLocation = ResourceLocation.fromNamespaceAndPath(bookId.getNamespace(), base + "/book.json");
+        ResourceLocation bookJsonLocation = new ResourceLocation(bookId.getNamespace(), base + "/book.json");
         Optional<Resource> bookResource = manager.getResource(bookJsonLocation);
         if (bookResource.isEmpty()) {
             return Optional.empty();
@@ -57,7 +57,7 @@ public final class BookLoader {
             Component name = BookText.resolve(bookJson.get("name"));
             Component landingText = BookText.resolve(bookJson.get("landing_text"));
             ResourceLocation texture = bookJson.has("book_texture")
-                    ? ResourceLocation.parse(bookJson.get("book_texture").getAsString())
+                    ? new ResourceLocation(bookJson.get("book_texture").getAsString())
                     : namespaceTexture(manager, bookId.getNamespace());
             boolean centeredTitle = bookJson.has("centered_title") && bookJson.get("centered_title").getAsBoolean();
             boolean centerTitleOnFirstPage = GsonHelper.getAsBoolean(bookJson, "center_title_on_first_page", false);
@@ -85,7 +85,7 @@ public final class BookLoader {
             BookIcon icon = BookIcon.parse(GsonHelper.getAsString(json, "icon"));
             int sortNum = json.has("sortnum") ? json.get("sortnum").getAsInt() : 0;
             Optional<ResourceLocation> advancement = json.has("advancement")
-                    ? Optional.of(ResourceLocation.parse(json.get("advancement").getAsString()))
+                    ? Optional.of(new ResourceLocation(json.get("advancement").getAsString()))
                     : Optional.empty();
             boolean secret = json.has("secret") && json.get("secret").getAsBoolean();
             boolean centeredTitle = json.has("centered_title") && json.get("centered_title").getAsBoolean();
@@ -102,7 +102,7 @@ public final class BookLoader {
             ResourceLocation entryId = idFromPath(entry.getKey(), base + "/entries/");
             JsonObject json = readJson(entry.getValue());
             Component name = BookText.resolve(json.get("name"));
-            ResourceLocation category = ResourceLocation.parse(GsonHelper.getAsString(json, "category"));
+            ResourceLocation category = new ResourceLocation(GsonHelper.getAsString(json, "category"));
             BookIcon icon = BookIcon.parse(GsonHelper.getAsString(json, "icon"));
 
             List<BookPage> pages = new ArrayList<>();
@@ -110,7 +110,7 @@ public final class BookLoader {
             float textScale = json.has("text_scale") ? json.get("text_scale").getAsFloat() : 1.0f;
             int sortNum = json.has("sortnum") ? json.get("sortnum").getAsInt() : 0;
             Optional<ResourceLocation> advancement = json.has("advancement")
-                    ? Optional.of(ResourceLocation.parse(json.get("advancement").getAsString()))
+                    ? Optional.of(new ResourceLocation(json.get("advancement").getAsString()))
                     : Optional.empty();
             boolean secret = json.has("secret") && json.get("secret").getAsBoolean();
 
@@ -121,7 +121,7 @@ public final class BookLoader {
 
     /** The book's own namespace's re-coloured atlas, if it shipped one, else ArtemisCore's default. */
     private static ResourceLocation namespaceTexture(ResourceManager manager, String namespace) {
-        ResourceLocation candidate = ResourceLocation.fromNamespaceAndPath(namespace, "textures/gui/book/book.png");
+        ResourceLocation candidate = new ResourceLocation(namespace, "textures/gui/book/book.png");
         return manager.getResource(candidate).isPresent() ? candidate : Book.DEFAULT_TEXTURE;
     }
 
@@ -130,7 +130,7 @@ public final class BookLoader {
     private static ResourceLocation idFromPath(ResourceLocation fullLocation, String prefix) {
         String path = fullLocation.getPath();
         String trimmed = path.substring(prefix.length(), path.length() - ".json".length());
-        return ResourceLocation.fromNamespaceAndPath(fullLocation.getNamespace(), trimmed);
+        return new ResourceLocation(fullLocation.getNamespace(), trimmed);
     }
 
     private static JsonObject readJson(Resource resource) throws IOException {

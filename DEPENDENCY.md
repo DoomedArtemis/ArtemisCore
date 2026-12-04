@@ -1,6 +1,6 @@
 # Using Artemis Core in another mod
 
-For NeoForge 1.21.1 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 21.
+For Forge 1.20.1 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 17.
 
 ```powershell
 .\gradlew.bat publishMavenJavaPublicationToLocalDevelopmentRepository
@@ -21,18 +21,18 @@ repositories {
 }
 
 dependencies {
-    implementation 'de.artemis.artemiscore:artemiscore:0.1-neoforge-mc1.21.1'
+    implementation fg.deobf("de.artemis.artemiscore:artemiscore:0.1-forge-mc1.20.1")
 }
 ```
 
-Reload the consumer project in IntelliJ. ModDevGradle picks up the mod from the runtime classpath. If you republish the same version, run the consumer's Gradle task with `--refresh-dependencies` to refresh a cached copy. When updating to a new version, update the dependency coordinate to match the published version.
+Reload the consumer project in IntelliJ. ForgeGradle remaps the published jar to the consumer project's development mappings. Artemis Core supports Forge 47.x on Minecraft 1.20.1, so keep the Forge version your mod already targets. If you republish the same version, run the consumer's Gradle task with `--refresh-dependencies` to refresh a cached copy. When updating to a new version, update the dependency coordinate to match the published version.
 
-If your mod requires Artemis Core, add this to its `META-INF/neoforge.mods.toml`, replacing `your_mod_id` with its mod ID.
+If your mod requires Artemis Core, add this to its `META-INF/mods.toml`, replacing `your_mod_id` with its mod ID.
 
 ```toml
 [[dependencies.your_mod_id]]
 modId = "artemiscore"
-type = "required"
+mandatory = true
 versionRange = "[0.1,)"
 ordering = "NONE"
 side = "BOTH"

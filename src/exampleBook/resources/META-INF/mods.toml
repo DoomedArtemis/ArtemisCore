@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[1,)"
+loaderVersion = "[47,48)"
 license = "MIT"
 
 [[mods]]
@@ -10,14 +10,14 @@ description = "Flora Expansion field guide for the Artemis Core development clie
 
 [[dependencies.artemiscore_example]]
 modId = "artemiscore"
-type = "required"
-versionRange = "[0.1.0,)"
+mandatory = true
+versionRange = "[0.1,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.artemiscore_example]]
 modId = "floraexpansion"
-type = "required"
+mandatory = true
 versionRange = "[0.5,)"
 ordering = "AFTER"
 side = "BOTH"

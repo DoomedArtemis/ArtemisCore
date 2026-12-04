@@ -1,12 +1,12 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.143'
+    id 'net.minecraftforge.gradle' version '6.0.54'
     id 'idea'
 }
 
 group = 'de.artemis.artemiscore'
-version = "${mod_version}-neoforge-mc${minecraft_version}"
+version = "${mod_version}-forge-mc${minecraft_version}"
 
 base {
     archivesName = 'artemiscore'
@@ -33,90 +33,62 @@ repositories {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
 
 sourceSets {
     exampleBook {
-        compileClasspath += main.output
+        compileClasspath += main.output + main.compileClasspath
     }
 }
 
-def floraExpansionDevMod = configurations.create('floraExpansionDevMod') {
-    canBeConsumed = false
-    transitive = false
+configurations {
+    exampleBookImplementation.extendsFrom implementation
+    exampleBookRuntimeOnly.extendsFrom runtimeOnly
 }
 
-def jeiVersion = '19.25.0.322'
-def floraExpansion = 'curse.maven:flora-expansion-1492133:9428346'
+def jeiVersion = '15.20.0.127'
+def floraExpansion = 'curse.maven:flora-expansion-1492133:9438476'
 
-def installClientExampleMods = tasks.register('installClientExampleMods', Copy) {
-    from(floraExpansionDevMod) {
-        rename { 'flora-expansion-dev.jar' }
-    }
-    into(layout.projectDirectory.dir('run/client/mods'))
-}
-
-neoForge {
-    version = neo_version
-    addModdingDependenciesTo(sourceSets.exampleBook)
-
-    parchment {
-        minecraftVersion = parchment_minecraft_version
-        mappingsVersion = parchment_mappings_version
-    }
-
-    mods {
-        artemiscore {
-            sourceSet(sourceSets.main)
-        }
-        artemiscore_example {
-            sourceSet(sourceSets.exampleBook)
-        }
-    }
+minecraft {
+    mappings channel: 'official', version: minecraft_version
 
     runs {
-        client {
-            client()
-            loadedMods = [mods.artemiscore, mods.artemiscore_example]
-            taskBefore(installClientExampleMods)
-        }
-
-        server {
-            server()
-            loadedMods = [mods.artemiscore]
-            programArgument '--nogui'
-        }
-
-        gameTestServer {
-            type = 'gameTestServer'
-            loadedMods = [mods.artemiscore]
-        }
-
-        data {
-            data()
-            loadedMods = [mods.artemiscore]
-            programArguments.addAll '--mod', 'artemiscore',
-                    '--all',
-                    '--output', file('src/generated/resources').absolutePath,
-                    '--existing', file('src/main/resources').absolutePath
-        }
-
         configureEach {
-            gameDirectory = project.layout.projectDirectory.dir("run/${name}")
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'artemiscore'
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.INFO
+            workingDirectory file("run/forge-1.20.1/${name}")
+            property 'forge.enabledGameTestNamespaces', 'artemiscore'
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            mods {
+                artemiscore { source sourceSets.main }
+            }
+        }
+
+        client {
+            source sourceSets.exampleBook
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.absolutePath
+            mods {
+                artemiscore_example { source sourceSets.exampleBook }
+            }
+        }
+        server { args '--nogui' }
+        gameTestServer {}
+        data {
+            args '--mod', 'artemiscore', '--all',
+                    '--output', file('src/generated/resources'),
+                    '--existing', file('src/main/resources')
         }
     }
 }
 
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jeiVersion}"
-    // Flora Expansion 0.5 for NeoForge 1.21.1. The adapter only loads when Flora Expansion is present.
-    compileOnly floraExpansion
-    add(floraExpansionDevMod.name, floraExpansion)
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jeiVersion}")
+    compileOnly fg.deobf(floraExpansion)
+    exampleBookRuntimeOnly fg.deobf(floraExpansion)
+    exampleBookRuntimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jeiVersion}")
 }
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
@@ -131,13 +103,13 @@ tasks.named('processResources', ProcessResources).configure {
             mod_license            : mod_license,
             mod_authors            : mod_authors,
             minecraft_version_range: minecraft_version_range,
-            neo_version_range      : neo_version_range,
+            forge_version_range    : forge_version_range,
             loader_version_range   : loader_version_range
     ]
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude '.cache/**'
     inputs.properties metadata
-    filesMatching('META-INF/neoforge.mods.toml') {
+    filesMatching('META-INF/mods.toml') {
         expand metadata
     }
 }
@@ -146,13 +118,20 @@ tasks.named('jar', Jar).configure {
     // The Java plugin packages main.output. Keep the example mod specific to runClient.
     exclude 'de/artemis/artemiscore/example/**', 'assets/artemiscore_example/**', 'data/artemiscore_example/**'
     from('LICENSE')
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(PublishToMavenRepository).configureEach {
+    dependsOn 'reobfJar'
 }
 
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
             artifactId = 'artemiscore'
-            from components.java
+            // Forge is supplied by the consuming mod's own ForgeGradle setup.
+            artifact tasks.named('jar')
+            artifact tasks.named('sourcesJar')
         }
     }
     repositories {

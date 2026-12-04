@@ -15,7 +15,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
+import net.minecraftforge.client.ForgeHooksClient;
 import org.joml.Vector3f;
 
 final class BookItemRenderer {
@@ -63,7 +63,7 @@ final class BookItemRenderer {
             // Repeat the GUI model transform one pixel down and right, behind the actual item.
             pose.translate(x + 9, y + 9, 110);
             pose.scale(16f, -16f, 16f);
-            model = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.GUI, false);
+            model = ForgeHooksClient.handleCameraTransforms(pose, model, ItemDisplayContext.GUI, false);
             if (model.isCustomRenderer()) {
                 return;
             }

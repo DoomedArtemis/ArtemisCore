@@ -6,18 +6,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
 
 @Mod(ExampleBookMod.MOD_ID)
 public final class ExampleBookMod {
     public static final String MOD_ID = "artemiscore_example";
 
-    public ExampleBookMod(IEventBus modBus) {
-        DeferredRegister.Items items = DeferredRegister.createItems(MOD_ID);
+    public ExampleBookMod() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        DeferredRegister<Item> items = DeferredRegister.create(Registries.ITEM, MOD_ID);
         var showcase = items.register("showcase", () -> new GuideBookItem(
-                ResourceLocation.fromNamespaceAndPath(MOD_ID, "showcase"), new Item.Properties().stacksTo(1)));
+                new ResourceLocation(MOD_ID, "showcase"), new Item.Properties().stacksTo(1)));
         items.register(modBus);
 
         DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);

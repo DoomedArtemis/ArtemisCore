@@ -15,7 +15,7 @@ public record Book(ResourceLocation id, Component name, Component landingText, R
                     Map<ResourceLocation, BookCategory> categories, Map<ResourceLocation, BookEntry> entries,
                     boolean centeredTitle, boolean centerTitleOnFirstPage) {
     /** ArtemisCore's 512x512 book sprite atlas, used unless a book overrides {@code book_texture} with one of the same layout. */
-    public static final ResourceLocation DEFAULT_TEXTURE = ResourceLocation.fromNamespaceAndPath("artemiscore", "textures/gui/book/book.png");
+    public static final ResourceLocation DEFAULT_TEXTURE = new ResourceLocation("artemiscore", "textures/gui/book/book.png");
 
     public Book(ResourceLocation id, Component name, Component landingText, ResourceLocation texture,
                 Map<ResourceLocation, BookCategory> categories, Map<ResourceLocation, BookEntry> entries,

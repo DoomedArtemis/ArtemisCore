@@ -5,7 +5,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLPaths;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -81,8 +81,8 @@ final class BookBookmarks {
     }
 
     private static void trimEmptyEnd(List<Bookmark> slots) {
-        while (!slots.isEmpty() && slots.getLast() == null) {
-            slots.removeLast();
+        while (!slots.isEmpty() && slots.get(slots.size() - 1) == null) {
+            slots.remove(slots.size() - 1);
         }
     }
 

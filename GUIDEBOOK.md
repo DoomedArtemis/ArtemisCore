@@ -1,6 +1,6 @@
 # Guidebooks
 
-Artemis Core loads guidebooks from client resources on Minecraft 1.21.1 with NeoForge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
+Artemis Core loads guidebooks from client resources on Minecraft 1.20.1 with Forge. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
 
 - [Open and use a book](#open-and-use-a-book)
 - [Create a book](#create-a-book)
@@ -23,17 +23,17 @@ Click the ribbon at the top of an entry page to pin it. Click a bookmark tab to 
 
 ### Try the example
 
-From the Artemis Core checkout, run `.\gradlew.bat runClient` on Windows or `./gradlew runClient` on macOS and Linux with JDK 21. The development run loads the example and its Flora Expansion dependency. In a Creative world, find the book in the **Flora Expansion Field Guide** tab or use `/give @s artemiscore_example:showcase` with commands enabled. The example uses the core atlas, a vanilla item model, and existing Flora Expansion assets. [Example resources](src/exampleBook/resources/assets/artemiscore_example)
+From the Artemis Core checkout, run `.\gradlew.bat runClient` on Windows or `./gradlew runClient` on macOS and Linux with JDK 17. The development run loads the example and its Flora Expansion dependency. In a Creative world, find the book in the **Flora Expansion Field Guide** tab or use `/give @s artemiscore_example:showcase` with commands enabled. The example uses the core atlas, a vanilla item model, and existing Flora Expansion assets. [Example resources](src/exampleBook/resources/assets/artemiscore_example)
 
 ## Create a book
 
-Add Artemis Core to your mod's compile and runtime dependencies. Add a required NeoForge dependency in `src/main/resources/META-INF/neoforge.mods.toml`, using your mod ID and the version range you support.
+Add Artemis Core to your mod's compile and runtime dependencies. Add a required Forge dependency in `src/main/resources/META-INF/mods.toml`, using your mod ID and the version range you support.
 
 ```toml
 [[dependencies.example]]
 modId = "artemiscore"
-type = "required"
-versionRange = "[0.1.0,)"
+mandatory = true
+versionRange = "[0.1,)"
 ordering = "AFTER"
 side = "BOTH"
 ```
@@ -42,14 +42,15 @@ In your mod constructor, register a `GuideBookItem` on the mod event bus. Its co
 
 ```java
 import de.artemis.artemiscore.book.GuideBookItem;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
 
 // Inside the mod constructor, where modBus is the IEventBus
-var items = DeferredRegister.createItems("example");
+var items = DeferredRegister.create(Registries.ITEM, "example");
 var fieldGuide = items.register("field_guide", () -> new GuideBookItem(
-        ResourceLocation.fromNamespaceAndPath("example", "field_guide"),
+        new ResourceLocation("example", "field_guide"),
         new Item.Properties().stacksTo(1)));
 items.register(modBus);
 ```

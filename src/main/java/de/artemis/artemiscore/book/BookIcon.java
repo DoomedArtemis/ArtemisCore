@@ -15,9 +15,9 @@ public record BookIcon(ItemStack item, ResourceLocation texture) {
 
     public static BookIcon parse(String raw) {
         if (raw.startsWith(TEXTURE_PREFIX)) {
-            return new BookIcon(ItemStack.EMPTY, ResourceLocation.parse(raw.substring(TEXTURE_PREFIX.length())));
+            return new BookIcon(ItemStack.EMPTY, new ResourceLocation(raw.substring(TEXTURE_PREFIX.length())));
         }
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(raw));
+        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(raw));
         return new BookIcon(new ItemStack(item), null);
     }
 

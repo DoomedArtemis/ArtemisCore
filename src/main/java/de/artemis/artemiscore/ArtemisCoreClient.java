@@ -4,14 +4,14 @@ import de.artemis.artemiscore.book.BookMacros;
 import de.artemis.artemiscore.book.client.BookReloadListener;
 import de.artemis.artemiscore.book.client.FloraBookRecipes;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 
 /** Dist.CLIENT-only, so this class (and everything it touches) is never loaded on a dedicated server. */
-@EventBusSubscriber(modid = "artemiscore", value = Dist.CLIENT)
+@EventBusSubscriber(modid = "artemiscore", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ArtemisCoreClient {
     static {
         BookMacros.setPlayerNameSupplier(() -> {

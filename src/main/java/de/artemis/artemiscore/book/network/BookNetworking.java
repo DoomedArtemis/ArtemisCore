@@ -1,18 +1,19 @@
 package de.artemis.artemiscore.book.network;
 
 import de.artemis.artemiscore.book.client.BookUnlocks;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.AdvancementEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,18 +31,29 @@ import java.util.Map;
  */
 @EventBusSubscriber(modid = "artemiscore")
 public final class BookNetworking {
+    private static final String PROTOCOL = "1";
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation("artemiscore", "book"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+
     private BookNetworking() {
     }
 
-    @SubscribeEvent
-    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
-        registrar.playToClient(UnlockSnapshotPayload.TYPE, UnlockSnapshotPayload.STREAM_CODEC,
-                (payload, context) -> BookUnlocks.reset(payload.unlocked()));
-        registrar.playToClient(UnlockChangedPayload.TYPE, UnlockChangedPayload.STREAM_CODEC,
-                (payload, context) -> BookUnlocks.set(payload.advancement(), payload.unlocked()));
-        registrar.playToClient(AdvancementTitlesPayload.TYPE, AdvancementTitlesPayload.STREAM_CODEC,
-                (payload, context) -> BookUnlocks.setTitles(payload.titles()));
+    public static void register() {
+        CHANNEL.messageBuilder(UnlockSnapshotPayload.class, 0, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(UnlockSnapshotPayload::encode)
+                .decoder(UnlockSnapshotPayload::decode)
+                .consumerMainThread((payload, context) -> BookUnlocks.reset(payload.unlocked()))
+                .add();
+        CHANNEL.messageBuilder(UnlockChangedPayload.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(UnlockChangedPayload::encode)
+                .decoder(UnlockChangedPayload::decode)
+                .consumerMainThread((payload, context) -> BookUnlocks.set(payload.advancement(), payload.unlocked()))
+                .add();
+        CHANNEL.messageBuilder(AdvancementTitlesPayload.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(AdvancementTitlesPayload::encode)
+                .decoder(AdvancementTitlesPayload::decode)
+                .consumerMainThread((payload, context) -> BookUnlocks.setTitles(payload.titles()))
+                .add();
     }
 
     @SubscribeEvent
@@ -49,14 +61,16 @@ public final class BookNetworking {
         if (event.getEntity() instanceof ServerPlayer player) {
             List<ResourceLocation> unlocked = new ArrayList<>();
             Map<ResourceLocation, Component> titles = new HashMap<>();
-            for (AdvancementHolder advancement : player.server.getAdvancements().getAllAdvancements()) {
+            for (Advancement advancement : player.server.getAdvancements().getAllAdvancements()) {
                 if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
-                    unlocked.add(advancement.id());
+                    unlocked.add(advancement.getId());
                 }
-                advancement.value().display().ifPresent(display -> titles.put(advancement.id(), display.getTitle()));
+                if (advancement.getDisplay() != null) {
+                    titles.put(advancement.getId(), advancement.getDisplay().getTitle());
+                }
             }
-            PacketDistributor.sendToPlayer(player, new UnlockSnapshotPayload(unlocked));
-            PacketDistributor.sendToPlayer(player, new AdvancementTitlesPayload(titles));
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new UnlockSnapshotPayload(unlocked));
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new AdvancementTitlesPayload(titles));
         }
     }
 
@@ -70,10 +84,10 @@ public final class BookNetworking {
         syncAdvancement(event.getEntity(), event.getAdvancement());
     }
 
-    private static void syncAdvancement(Player player, AdvancementHolder advancement) {
+    private static void syncAdvancement(Player player, Advancement advancement) {
         if (player instanceof ServerPlayer serverPlayer) {
             boolean done = serverPlayer.getAdvancements().getOrStartProgress(advancement).isDone();
-            PacketDistributor.sendToPlayer(serverPlayer, new UnlockChangedPayload(advancement.id(), done));
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> serverPlayer), new UnlockChangedPayload(advancement.getId(), done));
         }
     }
 }
