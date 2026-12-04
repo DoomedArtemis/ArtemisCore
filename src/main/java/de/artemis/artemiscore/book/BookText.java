@@ -1,5 +1,6 @@
 package de.artemis.artemiscore.book;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
@@ -33,8 +34,66 @@ public final class BookText {
         if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
             return MutableComponent.create(new BookString(element.getAsString()));
         }
-        return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, element)
+        return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, updateLegacyEvents(element))
                 .getOrThrow(error -> new IllegalArgumentException("Invalid text component: " + error));
+    }
+
+    private static JsonElement updateLegacyEvents(JsonElement element) {
+        if (element.isJsonArray()) {
+            JsonArray array = new JsonArray();
+            element.getAsJsonArray().forEach(child -> array.add(updateLegacyEvents(child)));
+            return array;
+        }
+        if (!element.isJsonObject()) {
+            return element;
+        }
+        JsonObject object = new JsonObject();
+        element.getAsJsonObject().entrySet().forEach(entry ->
+                object.add(entry.getKey(), updateLegacyEvents(entry.getValue())));
+        if (!object.has("click_event") && object.remove("clickEvent") instanceof JsonObject click
+                && click.has("action") && click.has("value")) {
+            String action = click.get("action").getAsString();
+            String value = click.get("value").getAsString();
+            if (action.equals("change_page") && value.startsWith(BookMacros.ENTRY_LINK_PREFIX)) {
+                click.addProperty("action", "custom");
+                click.addProperty("id", BookMacros.ENTRY_LINK.toString());
+                click.addProperty("payload", value.substring(BookMacros.ENTRY_LINK_PREFIX.length()));
+            } else {
+                String field = switch (action) {
+                    case "open_url" -> "url";
+                    case "open_file" -> "path";
+                    case "run_command", "suggest_command" -> "command";
+                    case "change_page" -> "page";
+                    default -> "value";
+                };
+                if (field.equals("page")) {
+                    click.addProperty(field, Integer.parseInt(value));
+                } else {
+                    click.addProperty(field, value);
+                }
+            }
+            object.add("click_event", click);
+        }
+        if (!object.has("hover_event") && object.remove("hoverEvent") instanceof JsonObject hover
+                && hover.has("action") && hover.has("contents")) {
+            JsonElement contents = hover.remove("contents");
+            switch (hover.get("action").getAsString()) {
+                case "show_text" -> hover.add("value", contents);
+                case "show_item" -> contents.getAsJsonObject().entrySet().forEach(entry ->
+                        hover.add(entry.getKey(), entry.getValue()));
+                case "show_entity" -> {
+                    JsonObject entity = contents.getAsJsonObject();
+                    hover.add("id", entity.get("type"));
+                    hover.add("uuid", entity.get("id"));
+                    if (entity.has("name")) {
+                        hover.add("name", entity.get("name"));
+                    }
+                }
+                default -> { }
+            }
+            object.add("hover_event", hover);
+        }
+        return object;
     }
 
     public static Optional<Component> resolveOptional(JsonObject json, String key) {

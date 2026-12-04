@@ -1,5 +1,6 @@
 package de.artemis.artemiscore.compat.jei;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import de.artemis.artemiscore.book.client.BookRecipeArt;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -10,8 +11,8 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
@@ -21,12 +22,12 @@ import java.lang.reflect.Proxy;
 /** Replaces JEI's standard recipe chrome for one book without changing the registered category. */
 final class BookJeiTheme {
     private final IGuiHelper gui;
-    private final ResourceLocation atlas;
+    private final Identifier atlas;
     private final IDrawable slot;
     private final IDrawable outputSlot;
     private final IDrawable arrow;
 
-    BookJeiTheme(IGuiHelper gui, ResourceLocation atlas) {
+    BookJeiTheme(IGuiHelper gui, Identifier atlas) {
         this.gui = gui;
         this.atlas = atlas;
         this.slot = slot(atlas, gui.getSlotDrawable().getWidth());
@@ -112,7 +113,7 @@ final class BookJeiTheme {
         }
     }
 
-    private static IDrawable slot(ResourceLocation atlas, int size) {
+    private static IDrawable slot(Identifier atlas, int size) {
         return new Art(size, size, (graphics, x, y) -> BookRecipeArt.slot(graphics, atlas, x, y, size));
     }
 
@@ -142,20 +143,20 @@ final class BookJeiTheme {
 
     /** Some categories paint their own process arrows in the standard neutral gray. */
     private static final class RecipeInkGraphics extends GuiGraphics {
-        private final ResourceLocation atlas;
+        private final Identifier atlas;
 
-        private RecipeInkGraphics(GuiGraphics original, ResourceLocation atlas) {
-            super(Minecraft.getInstance(), original.bufferSource());
+        private RecipeInkGraphics(GuiGraphics original, Identifier atlas) {
+            super(Minecraft.getInstance(), original.pose(), original.guiRenderState, original.mouseX, original.mouseY);
+            this.scissorStack = original.scissorStack;
             this.atlas = atlas;
-            pose().mulPose(original.pose().last().pose());
         }
 
         @Override
-        public void fill(RenderType type, int x1, int y1, int x2, int y2, int z, int color) {
-            if (type == RenderType.gui() && z == 0 && color == 0xFF8B8B8B) {
+        public void fill(RenderPipeline type, int x1, int y1, int x2, int y2, int color) {
+            if (type == RenderPipelines.GUI && color == 0xFF8B8B8B) {
                 BookRecipeArt.processInk(this, atlas, x1, y1, x2, y2);
             } else {
-                super.fill(type, x1, y1, x2, y2, z, color);
+                super.fill(type, x1, y1, x2, y2, color);
             }
         }
     }

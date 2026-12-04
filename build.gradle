@@ -55,10 +55,10 @@ loom {
     runs {
         client {
             source sourceSets.exampleBook
-            runDir 'run/fabric/client'
+            runDir "run/fabric/${minecraft_version}/client"
         }
         server {
-            runDir 'run/fabric/server'
+            runDir "run/fabric/${minecraft_version}/server"
             programArgs '--nogui'
         }
     }
@@ -72,9 +72,9 @@ dependencies {
 
     modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
 
-    def jeiVersion = '19.25.0.322'
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}"
-    modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}"
+    def jeiVersion = '27.4.0.17'
+    modCompileOnly("mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}") { transitive = false }
+    modLocalRuntime("mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}") { transitive = false }
 }
 
 tasks.withType(JavaCompile).configureEach {

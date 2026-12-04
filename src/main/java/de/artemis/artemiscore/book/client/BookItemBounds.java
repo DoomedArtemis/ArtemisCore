@@ -1,16 +1,11 @@
 package de.artemis.artemiscore.book.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -21,14 +16,12 @@ import java.util.Map;
 
 /** Measures the opaque texels of baked models in their GUI pose. */
 final class BookItemBounds {
-    private static final Offset CENTERED = new Offset(0, 0);
     private static final int CACHE_LIMIT = 1024;
-    private static final Map<ModelKey, Offset> OFFSETS = new HashMap<>();
+    private static final Map<Object, Offset> OFFSETS = new HashMap<>();
+    private static final Offset CENTERED = new Offset(0, 0);
     private static final Map<TextureAtlasSprite, SpriteMask> MASKS = new IdentityHashMap<>();
 
     record Offset(float x, float y) {}
-
-    private record ModelKey(BakedModel model, Item item, DataComponentPatch components, int count) {}
 
     private record SpriteMask(int width, int height, BitSet visible) {
         private SpriteMask(TextureAtlasSprite sprite) {
@@ -70,49 +63,35 @@ final class BookItemBounds {
         MASKS.clear();
     }
 
-    static Offset offset(BakedModel model, ItemStack stack) {
-        ModelKey key = new ModelKey(model, stack.getItem(), stack.getComponentsPatch(), stack.getCount());
-        Offset cached = OFFSETS.get(key);
-        if (cached != null) {
-            return cached;
+    static Offset offset(TrackingItemStackRenderState model) {
+        if (model.isAnimated()) {
+            return measure(model);
         }
         if (OFFSETS.size() >= CACHE_LIMIT) {
             OFFSETS.clear();
         }
-        Offset measured = measure(model);
-        OFFSETS.put(key, measured);
-        return measured;
+        return OFFSETS.computeIfAbsent(model.getModelIdentity(), key -> measure(model));
     }
 
-    private static Offset measure(BakedModel model) {
+    private static Offset measure(TrackingItemStackRenderState model) {
+        Bounds bounds = new Bounds();
         PoseStack gui = new PoseStack();
         gui.scale(16, -16, 16);
-        model.getTransforms().getTransform(ItemDisplayContext.GUI).apply(false, gui);
-        if (model.isCustomRenderer()) {
-            return CENTERED;
-        }
-        gui.translate(-0.5f, -0.5f, -0.5f);
-        Matrix4f pose = gui.last().pose();
-        Bounds bounds = new Bounds();
-        RandomSource random = RandomSource.create(42);
-        for (Direction face : Direction.values()) {
-            random.setSeed(42);
-            for (BakedQuad quad : model.getQuads(null, face, random)) {
-                includeQuad(bounds, pose, quad);
+        for (int i = 0; i < model.activeLayerCount; i++) {
+            var layer = model.layers[i];
+            gui.pushPose();
+            layer.transform.apply(false, gui.last());
+            for (BakedQuad quad : layer.prepareQuadList()) {
+                includeQuad(bounds, gui.last().pose(), quad);
             }
-        }
-        random.setSeed(42);
-        for (BakedQuad quad : model.getQuads(null, null, random)) {
-            includeQuad(bounds, pose, quad);
+            gui.popPose();
         }
         return bounds.offset();
     }
 
     private static void includeQuad(Bounds bounds, Matrix4f pose, BakedQuad quad) {
-        TextureAtlasSprite sprite = quad.getSprite();
+        TextureAtlasSprite sprite = quad.sprite();
         SpriteMask mask = MASKS.computeIfAbsent(sprite, SpriteMask::new);
-        int[] data = quad.getVertices();
-        int stride = data.length / 4;
         float[] u = new float[4];
         float[] v = new float[4];
         Vector3f[] position = new Vector3f[4];
@@ -121,15 +100,14 @@ final class BookItemBounds {
         float maxU = 0;
         float maxV = 0;
         for (int i = 0; i < 4; i++) {
-            int vertex = stride * i;
-            u[i] = (Float.intBitsToFloat(data[vertex + 4]) - sprite.getU0()) * mask.width() / (sprite.getU1() - sprite.getU0());
-            v[i] = (Float.intBitsToFloat(data[vertex + 5]) - sprite.getV0()) * mask.height() / (sprite.getV1() - sprite.getV0());
+            long uv = quad.packedUV(i);
+            u[i] = (UVPair.unpackU(uv) - sprite.getU0()) * mask.width() / (sprite.getU1() - sprite.getU0());
+            v[i] = (UVPair.unpackV(uv) - sprite.getV0()) * mask.height() / (sprite.getV1() - sprite.getV0());
             minU = Math.min(minU, u[i]);
             minV = Math.min(minV, v[i]);
             maxU = Math.max(maxU, u[i]);
             maxV = Math.max(maxV, v[i]);
-            position[i] = pose.transformPosition(Float.intBitsToFloat(data[vertex]), Float.intBitsToFloat(data[vertex + 1]),
-                    Float.intBitsToFloat(data[vertex + 2]), new Vector3f());
+            position[i] = pose.transformPosition(quad.position(i), new Vector3f());
         }
 
         float firstU = u[1] - u[0];

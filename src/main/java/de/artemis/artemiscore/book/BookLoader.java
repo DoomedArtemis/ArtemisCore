@@ -5,7 +5,7 @@ import com.mojang.logging.LogUtils;
 import de.artemis.artemiscore.book.page.BookPage;
 import de.artemis.artemiscore.book.page.PageType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -44,9 +44,9 @@ public final class BookLoader {
     private BookLoader() {
     }
 
-    public static Optional<Book> load(ResourceManager manager, ResourceLocation bookId) {
+    public static Optional<Book> load(ResourceManager manager, Identifier bookId) {
         String base = "artemiscore/books/" + bookId.getPath();
-        ResourceLocation bookJsonLocation = ResourceLocation.fromNamespaceAndPath(bookId.getNamespace(), base + "/book.json");
+        Identifier bookJsonLocation = Identifier.fromNamespaceAndPath(bookId.getNamespace(), base + "/book.json");
         Optional<Resource> bookResource = manager.getResource(bookJsonLocation);
         if (bookResource.isEmpty()) {
             return Optional.empty();
@@ -56,14 +56,14 @@ public final class BookLoader {
             JsonObject bookJson = readJson(bookResource.get());
             Component name = BookText.resolve(bookJson.get("name"));
             Component landingText = BookText.resolve(bookJson.get("landing_text"));
-            ResourceLocation texture = bookJson.has("book_texture")
-                    ? ResourceLocation.parse(bookJson.get("book_texture").getAsString())
+            Identifier texture = bookJson.has("book_texture")
+                    ? Identifier.parse(bookJson.get("book_texture").getAsString())
                     : namespaceTexture(manager, bookId.getNamespace());
             boolean centeredTitle = bookJson.has("centered_title") && bookJson.get("centered_title").getAsBoolean();
             boolean centerTitleOnFirstPage = GsonHelper.getAsBoolean(bookJson, "center_title_on_first_page", false);
 
-            Map<ResourceLocation, BookCategory> categories = loadCategories(manager, base);
-            Map<ResourceLocation, BookEntry> entries = loadEntries(manager, base);
+            Map<Identifier, BookCategory> categories = loadCategories(manager, base);
+            Map<Identifier, BookEntry> entries = loadEntries(manager, base);
 
             return Optional.of(new Book(bookId, name, landingText, texture, categories, entries,
                     centeredTitle, centerTitleOnFirstPage));
@@ -73,19 +73,19 @@ public final class BookLoader {
         }
     }
 
-    private static Map<ResourceLocation, BookCategory> loadCategories(ResourceManager manager, String base) throws IOException {
-        Map<ResourceLocation, BookCategory> categories = new LinkedHashMap<>();
-        Map<ResourceLocation, Resource> found = manager.listResources(base + "/categories", loc -> loc.getPath().endsWith(".json"));
+    private static Map<Identifier, BookCategory> loadCategories(ResourceManager manager, String base) throws IOException {
+        Map<Identifier, BookCategory> categories = new LinkedHashMap<>();
+        Map<Identifier, Resource> found = manager.listResources(base + "/categories", loc -> loc.getPath().endsWith(".json"));
 
-        for (Map.Entry<ResourceLocation, Resource> entry : found.entrySet()) {
-            ResourceLocation categoryId = idFromPath(entry.getKey(), base + "/categories/");
+        for (Map.Entry<Identifier, Resource> entry : found.entrySet()) {
+            Identifier categoryId = idFromPath(entry.getKey(), base + "/categories/");
             JsonObject json = readJson(entry.getValue());
             Component name = BookText.resolve(json.get("name"));
             Component description = BookText.resolve(json.get("description"));
             BookIcon icon = BookIcon.parse(GsonHelper.getAsString(json, "icon"));
             int sortNum = json.has("sortnum") ? json.get("sortnum").getAsInt() : 0;
-            Optional<ResourceLocation> advancement = json.has("advancement")
-                    ? Optional.of(ResourceLocation.parse(json.get("advancement").getAsString()))
+            Optional<Identifier> advancement = json.has("advancement")
+                    ? Optional.of(Identifier.parse(json.get("advancement").getAsString()))
                     : Optional.empty();
             boolean secret = json.has("secret") && json.get("secret").getAsBoolean();
             boolean centeredTitle = json.has("centered_title") && json.get("centered_title").getAsBoolean();
@@ -94,23 +94,23 @@ public final class BookLoader {
         return categories;
     }
 
-    private static Map<ResourceLocation, BookEntry> loadEntries(ResourceManager manager, String base) throws IOException {
-        Map<ResourceLocation, BookEntry> entries = new LinkedHashMap<>();
-        Map<ResourceLocation, Resource> found = manager.listResources(base + "/entries", loc -> loc.getPath().endsWith(".json"));
+    private static Map<Identifier, BookEntry> loadEntries(ResourceManager manager, String base) throws IOException {
+        Map<Identifier, BookEntry> entries = new LinkedHashMap<>();
+        Map<Identifier, Resource> found = manager.listResources(base + "/entries", loc -> loc.getPath().endsWith(".json"));
 
-        for (Map.Entry<ResourceLocation, Resource> entry : found.entrySet()) {
-            ResourceLocation entryId = idFromPath(entry.getKey(), base + "/entries/");
+        for (Map.Entry<Identifier, Resource> entry : found.entrySet()) {
+            Identifier entryId = idFromPath(entry.getKey(), base + "/entries/");
             JsonObject json = readJson(entry.getValue());
             Component name = BookText.resolve(json.get("name"));
-            ResourceLocation category = ResourceLocation.parse(GsonHelper.getAsString(json, "category"));
+            Identifier category = Identifier.parse(GsonHelper.getAsString(json, "category"));
             BookIcon icon = BookIcon.parse(GsonHelper.getAsString(json, "icon"));
 
             List<BookPage> pages = new ArrayList<>();
             json.getAsJsonArray("pages").forEach(pageElement -> pages.add(PageType.parse(pageElement.getAsJsonObject())));
             float textScale = json.has("text_scale") ? json.get("text_scale").getAsFloat() : 1.0f;
             int sortNum = json.has("sortnum") ? json.get("sortnum").getAsInt() : 0;
-            Optional<ResourceLocation> advancement = json.has("advancement")
-                    ? Optional.of(ResourceLocation.parse(json.get("advancement").getAsString()))
+            Optional<Identifier> advancement = json.has("advancement")
+                    ? Optional.of(Identifier.parse(json.get("advancement").getAsString()))
                     : Optional.empty();
             boolean secret = json.has("secret") && json.get("secret").getAsBoolean();
 
@@ -120,17 +120,17 @@ public final class BookLoader {
     }
 
     /** The book's own namespace's re-coloured atlas, if it shipped one, else ArtemisCore's default. */
-    private static ResourceLocation namespaceTexture(ResourceManager manager, String namespace) {
-        ResourceLocation candidate = ResourceLocation.fromNamespaceAndPath(namespace, "textures/gui/book/book.png");
+    private static Identifier namespaceTexture(ResourceManager manager, String namespace) {
+        Identifier candidate = Identifier.fromNamespaceAndPath(namespace, "textures/gui/book/book.png");
         return manager.getResource(candidate).isPresent() ? candidate : Book.DEFAULT_TEXTURE;
     }
 
     /** Keeps the id in the contributing namespace (not the book's own), so an addon pack's
      *  category/entry files never collide with the base book's or another addon's. */
-    private static ResourceLocation idFromPath(ResourceLocation fullLocation, String prefix) {
+    private static Identifier idFromPath(Identifier fullLocation, String prefix) {
         String path = fullLocation.getPath();
         String trimmed = path.substring(prefix.length(), path.length() - ".json".length());
-        return ResourceLocation.fromNamespaceAndPath(fullLocation.getNamespace(), trimmed);
+        return Identifier.fromNamespaceAndPath(fullLocation.getNamespace(), trimmed);
     }
 
     private static JsonObject readJson(Resource resource) throws IOException {

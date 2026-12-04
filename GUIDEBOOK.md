@@ -1,6 +1,6 @@
 # Guidebooks
 
-Artemis Core loads guidebooks from client resources on Minecraft 1.21.1 with Fabric. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
+Artemis Core loads guidebooks from client resources on Minecraft 1.21.11 with Fabric. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
 
 - [Open and use a book](#open-and-use-a-book)
 - [Create a book](#create-a-book)
@@ -35,16 +35,18 @@ In your Fabric `ModInitializer`, register a `GuideBookItem` in the item registry
 import de.artemis.artemiscore.book.GuideBookItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 
 // Inside onInitialize(), using Mojang mappings
-var id = ResourceLocation.fromNamespaceAndPath("example", "field_guide");
+var id = Identifier.fromNamespaceAndPath("example", "field_guide");
 var fieldGuide = Registry.register(BuiltInRegistries.ITEM, id,
-        new GuideBookItem(id, new Item.Properties().stacksTo(1)));
+        new GuideBookItem(id, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
 ```
 
-Give the item a model and a language name as with any other registered item. Use `{"parent": "minecraft:item/written_book"}` in `models/item/field_guide.json` to reuse the vanilla icon. Add the item to a creative tab, give it with `/give @s example:field_guide`, or supply it through your mod's recipes or loot. [Working item registration](src/exampleBook/java/de/artemis/artemiscore/example/ExampleBookMod.java)
+Give the item a model and a language name as with any other registered item. To reuse the vanilla written book icon, put `{"model": {"type": "minecraft:model", "model": "minecraft:item/written_book"}}` in `items/field_guide.json`. Add the item to a creative tab, give it with `/give @s example:field_guide`, or supply it through your mod's recipes or loot. [Working item registration](src/exampleBook/java/de/artemis/artemiscore/example/ExampleBookMod.java)
 
 Create these files under `src/main/resources`.
 
@@ -58,7 +60,7 @@ assets/example/
 │       └── camp.json
 ├── lang/
 │   └── en_us.json
-└── models/item/
+└── items/
     └── field_guide.json
 ```
 
@@ -233,14 +235,14 @@ Use Minecraft Java's `§` codes directly or write `\u00a7` in JSON. Colors are `
 
 For an internal link, a short target such as `camp` uses the book's namespace. Use a full ID such as `example:tools/crate` for a nested entry or an entry supplied by another namespace. Links work in the opening text, chapter descriptions, and page paragraphs. Use the back tab to return to the source spread. The target must exist and be unlocked.
 
-To write the same internal link as a component object, use the book's `entry:` target within a `change_page` click event.
+To write the same internal link as a component object, use the `artemiscore:entry_link` custom click event with the entry ID as its payload. Existing books can still use the legacy `change_page` form.
 
 ```json
 {
   "text": "Setting Up Camp",
   "color": "dark_aqua",
   "underlined": true,
-  "clickEvent": { "action": "change_page", "value": "entry:example:camp" }
+  "click_event": { "action": "custom", "id": "artemiscore:entry_link", "payload": "example:camp" }
 }
 ```
 
@@ -283,7 +285,7 @@ Reopen the book after switching or reloading a resource pack. Keeping the stock 
 
 ## Custom recipe previews
 
-Mods can register a client-side renderer for a custom recipe class and use the same `artemiscore:recipe` JSON as for any other recipe. Native and registered previews work without JEI.
+Mods can register a client-side renderer for a custom recipe class and use the same `artemiscore:recipe` JSON as for any other recipe. Native and registered previews work without JEI. For a custom recipe, call Fabric API's `RecipeSynchronization.synchronizeRecipeSerializer(MyRecipeSerializers.EXAMPLE)` during common initialization so the client receives that recipe.
 
 Call `BookRecipeDisplays.register(MyRecipe.class, (recipe, atlas) -> new MyBookDisplay(recipe, atlas))` during client initialization. The first argument is the concrete class of the synced recipe. The factory receives that recipe and the current book atlas. Implement `BookRecipeDisplays.Display` with a title, a height that fits the supplied bounds, and a draw method that lays out the preview within those bounds. Honor the `interactive` flag when showing hover effects. Reuse `BookRecipeArt.slot`, `arrow`, and `processInk` for book-styled controls.
 

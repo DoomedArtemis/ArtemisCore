@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import de.artemis.artemiscore.book.BookText;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,7 +38,7 @@ public record TradePage(Optional<Component> title, List<Offer> offers, Optional<
     }
 
     private static ItemStack parseStack(JsonObject json) {
-        ResourceLocation id = ResourceLocation.parse(GsonHelper.getAsString(json, "id"));
+        Identifier id = Identifier.parse(GsonHelper.getAsString(json, "id"));
         var item = BuiltInRegistries.ITEM.getOptional(id)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown trade item: " + id));
         int count = GsonHelper.getAsInt(json, "count", 1);

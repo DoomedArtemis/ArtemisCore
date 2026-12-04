@@ -1,12 +1,10 @@
 package de.artemis.artemiscore.book;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
@@ -17,24 +15,23 @@ import net.minecraft.world.level.Level;
  * check, so this item class itself stays safe to load on a dedicated server.
  */
 public class GuideBookItem extends Item {
-    private final ResourceLocation bookId;
+    private final Identifier bookId;
 
-    public GuideBookItem(ResourceLocation bookId, Item.Properties properties) {
+    public GuideBookItem(Identifier bookId, Item.Properties properties) {
         super(properties);
         this.bookId = bookId;
         BookRegistry.request(bookId);
     }
 
-    public ResourceLocation bookId() {
+    public Identifier bookId() {
         return bookId;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
             de.artemis.artemiscore.book.client.BookClient.openBook(bookId);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 }

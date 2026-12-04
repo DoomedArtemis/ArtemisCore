@@ -3,7 +3,6 @@
   "package": "de.artemis.artemiscore.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["PlayerAdvancementsMixin"],
-  "client": ["EditBoxMixin"],
   "injectors": {
     "defaultRequire": 1
   }

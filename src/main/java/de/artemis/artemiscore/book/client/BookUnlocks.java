@@ -1,7 +1,7 @@
 package de.artemis.artemiscore.book.client;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -21,18 +21,18 @@ import java.util.Set;
  * tooltip is supposed to defeat.
  */
 public final class BookUnlocks {
-    private static final Set<ResourceLocation> UNLOCKED = new HashSet<>();
-    private static final Map<ResourceLocation, Component> TITLES = new HashMap<>();
+    private static final Set<Identifier> UNLOCKED = new HashSet<>();
+    private static final Map<Identifier, Component> TITLES = new HashMap<>();
 
     private BookUnlocks() {
     }
 
-    public static void reset(Collection<ResourceLocation> unlocked) {
+    public static void reset(Collection<Identifier> unlocked) {
         UNLOCKED.clear();
         UNLOCKED.addAll(unlocked);
     }
 
-    public static void set(ResourceLocation advancement, boolean unlocked) {
+    public static void set(Identifier advancement, boolean unlocked) {
         if (unlocked) {
             UNLOCKED.add(advancement);
         } else {
@@ -40,25 +40,25 @@ public final class BookUnlocks {
         }
     }
 
-    public static void setTitles(Map<ResourceLocation, Component> titles) {
+    public static void setTitles(Map<Identifier, Component> titles) {
         TITLES.clear();
         TITLES.putAll(titles);
     }
 
-    public static boolean isUnlocked(Optional<ResourceLocation> advancement) {
+    public static boolean isUnlocked(Optional<Identifier> advancement) {
         return advancement.isEmpty() || UNLOCKED.contains(advancement.get());
     }
 
     /** The advancement's own title, for a "how do I unlock this" tooltip. Falls back to the raw
      *  id if the title hasn't arrived yet (e.g. a few ticks right after login) or the advancement
      *  truly has no display. */
-    public static Component titleFor(ResourceLocation advancement) {
+    public static Component titleFor(Identifier advancement) {
         Component title = TITLES.get(advancement);
         return title != null ? title : Component.literal(advancement.toString());
     }
 
     /** "Unlocks after: <advancement title>", for the tooltip on a locked (non-secret) row. */
-    public static Component lockHintText(ResourceLocation advancement) {
+    public static Component lockHintText(Identifier advancement) {
         return Component.translatableWithFallback("book.artemiscore.locked_hint", "Unlocks after: %s", titleFor(advancement));
     }
 }

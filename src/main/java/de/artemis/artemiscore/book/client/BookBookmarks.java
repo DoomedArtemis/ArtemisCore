@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
@@ -30,7 +30,7 @@ final class BookBookmarks {
 
     private BookBookmarks() {}
 
-    static List<Bookmark> load(ResourceLocation book) {
+    static List<Bookmark> load(Identifier book) {
         try {
             List<Bookmark> bookmarks = read(file()).get(book.toString());
             if (bookmarks != null) {
@@ -39,7 +39,7 @@ final class BookBookmarks {
                 Set<Bookmark> seen = new HashSet<>();
                 for (Bookmark bookmark : bookmarks) {
                     boolean valid = bookmark != null && bookmark.page() >= 0 && bookmark.entryId() != null
-                            && ResourceLocation.tryParse(bookmark.entryId()) != null && seen.add(bookmark);
+                            && Identifier.tryParse(bookmark.entryId()) != null && seen.add(bookmark);
                     slots.add(valid ? bookmark : null);
                 }
                 trimEmptyEnd(slots);
@@ -86,7 +86,7 @@ final class BookBookmarks {
         }
     }
 
-    static boolean save(ResourceLocation book, List<Bookmark> bookmarks) {
+    static boolean save(Identifier book, List<Bookmark> bookmarks) {
         Path file = file();
         try {
             Map<String, List<Bookmark>> all = read(file);

@@ -6,8 +6,10 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 
 public final class ExampleBookMod implements ModInitializer {
@@ -15,11 +17,11 @@ public final class ExampleBookMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "showcase");
+        var id = Identifier.fromNamespaceAndPath(MOD_ID, "showcase");
         var bookId = FabricLoader.getInstance().isModLoaded("floraexpansion")
-                ? id : ResourceLocation.fromNamespaceAndPath(MOD_ID, "fabric_showcase");
+                ? id : Identifier.fromNamespaceAndPath(MOD_ID, "fabric_showcase");
         var showcase = Registry.register(BuiltInRegistries.ITEM, id,
-                new GuideBookItem(bookId, new Item.Properties().stacksTo(1)));
+                new GuideBookItem(bookId, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.artemiscore_example.showcase"))
                 .icon(showcase::getDefaultInstance)

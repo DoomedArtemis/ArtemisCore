@@ -3,31 +3,36 @@ package de.artemis.artemiscore.book.client;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
-public final class BookSearchBox extends EditBox {
+final class BookSearchBox extends EditBox {
     static final int HEIGHT = 20;
     private static final int LEFT_INSET = 20;
     private static final int RIGHT_INSET = 6;
     private static final int TEXT_TOP = 6;
+    private static final int CURSOR_COLOR = 0xFFD0D0D0;
+    private static final int MAX_QUERY_LENGTH = 100;
     private final BookTheme theme;
+    private final Font font;
+    private final Component hint;
 
     BookSearchBox(Font font, int x, int y, int width, Component label, BookTheme theme) {
         super(font, x + LEFT_INSET, y + TEXT_TOP, width - LEFT_INSET - RIGHT_INSET, HEIGHT - TEXT_TOP, label);
         this.theme = theme;
+        this.font = font;
+        this.hint = label;
         setBordered(false);
-        setTextColor(theme.color(BookTheme.Ink.SEARCH));
-        setHint(label.copy().withStyle(style -> style.withColor(theme.color(BookTheme.Ink.SEARCH_HINT) & 0xFFFFFF)));
+        setMaxLength(MAX_QUERY_LENGTH);
     }
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return active && visible && overFrame(mouseX, mouseY);
-    }
-
-    @Override
-    protected boolean clicked(double mouseX, double mouseY) {
-        return isMouseOver(mouseX, mouseY);
     }
 
     private boolean overFrame(double mouseX, double mouseY) {
@@ -36,8 +41,13 @@ public final class BookSearchBox extends EditBox {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        super.onClick(Math.max(getX(), mouseX), mouseY);
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(new MouseButtonEvent(Math.max(getX(), event.x()), event.y(), event.buttonInfo()), false);
+    }
+
+    @Override
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+        // Selection follows the legacy click and Shift-click behavior.
     }
 
     @Override
@@ -47,6 +57,50 @@ public final class BookSearchBox extends EditBox {
         int right = getX() + getWidth() + RIGHT_INSET;
         theme.draw(graphics, isFocused() ? BookTheme.Sprite.SEARCH_FOCUSED : BookTheme.Sprite.SEARCH,
                 x, y, right - x, HEIGHT);
-        super.renderWidget(graphics, mouseX, mouseY, partialTick);
+        renderText(graphics);
+    }
+
+    private void renderText(GuiGraphics graphics) {
+        String query = getValue();
+        String visible = font.plainSubstrByWidth(query.substring(displayPos), getInnerWidth());
+        int textX = getX();
+        int textY = getY();
+        if (visible.isEmpty() && !isFocused()) {
+            graphics.drawString(font, hint, textX, textY, theme.color(BookTheme.Ink.SEARCH_HINT), false);
+            return;
+        }
+
+        int color = theme.color(BookTheme.Ink.SEARCH);
+        int cursor = getCursorPosition() - displayPos;
+        boolean cursorVisible = cursor >= 0 && cursor <= visible.length();
+        boolean useBar = getCursorPosition() < query.length() || query.length() >= MAX_QUERY_LENGTH;
+        String beforeCursor = cursorVisible ? visible.substring(0, cursor) : visible;
+        FormattedCharSequence prefix = FormattedCharSequence.forward(beforeCursor, Style.EMPTY);
+        graphics.drawString(font, prefix, textX, textY, color, false);
+
+        int cursorX = textX + (int) font.getSplitter().stringWidth(prefix);
+        if (!cursorVisible) {
+            cursorX = cursor > 0 ? textX + getWidth() : textX;
+        } else if (useBar) {
+            cursorX--;
+        }
+        if (cursorVisible && cursor < visible.length()) {
+            graphics.drawString(font, FormattedCharSequence.forward(visible.substring(cursor), Style.EMPTY),
+                    cursorX, textY, color, false);
+        }
+        if (cursorVisible && isFocused() && (Util.getMillis() - focusedTime) / 300L % 2L == 0L) {
+            if (useBar) {
+                graphics.fill(cursorX, textY - 1, cursorX + 1, textY + 10, CURSOR_COLOR);
+            } else {
+                graphics.drawString(font, "_", cursorX, textY, color, false);
+            }
+        }
+
+        int selection = Mth.clamp(highlightPos - displayPos, 0, visible.length());
+        if (selection != cursor) {
+            int end = textX + font.width(visible.substring(0, selection)) - 1;
+            int edge = textX + getWidth();
+            graphics.textHighlight(Math.min(cursorX, edge), textY - 1, Math.min(end, edge), textY + 10, true);
+        }
     }
 }

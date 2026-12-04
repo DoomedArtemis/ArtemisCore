@@ -1,7 +1,7 @@
 package de.artemis.artemiscore.book;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
@@ -14,6 +14,6 @@ import java.util.Optional;
  *                       entirely (shown as "???") rather than just greyed out.
  * @param centeredTitle centers the category title on the left page of its entries screen.
  */
-public record BookCategory(ResourceLocation id, Component name, Component description, BookIcon icon,
-                            int sortNum, Optional<ResourceLocation> advancement, boolean secret, boolean centeredTitle) {
+public record BookCategory(Identifier id, Component name, Component description, BookIcon icon,
+                            int sortNum, Optional<Identifier> advancement, boolean secret, boolean centeredTitle) {
 }

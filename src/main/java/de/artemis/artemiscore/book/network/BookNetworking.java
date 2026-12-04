@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -39,9 +39,9 @@ public final class BookNetworking {
             return;
         }
 
-        List<ResourceLocation> unlocked = new ArrayList<>();
-        Map<ResourceLocation, Component> titles = new HashMap<>();
-        for (AdvancementHolder advancement : player.server.getAdvancements().getAllAdvancements()) {
+        List<Identifier> unlocked = new ArrayList<>();
+        Map<Identifier, Component> titles = new HashMap<>();
+        for (AdvancementHolder advancement : player.level().getServer().getAdvancements().getAllAdvancements()) {
             if (sendUnlocks && player.getAdvancements().getOrStartProgress(advancement).isDone()) {
                 unlocked.add(advancement.id());
             }

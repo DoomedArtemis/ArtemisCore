@@ -9,7 +9,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -19,11 +19,11 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class ArtemisCoreJeiPlugin implements IModPlugin {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("artemiscore", "guidebook");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("artemiscore", "guidebook");
     private static final Logger LOGGER = LogUtils.getLogger();
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return ID;
     }
 
@@ -39,13 +39,13 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
 
     private static final class RecipeLookup {
         private final IJeiRuntime runtime;
-        private Map<ResourceLocation, RegisteredRecipe<?>> recipes;
+        private Map<Identifier, RegisteredRecipe<?>> recipes;
 
         private RecipeLookup(IJeiRuntime runtime) {
             this.runtime = runtime;
         }
 
-        private Optional<BookRecipeDisplays.Display> find(ResourceLocation id, ResourceLocation atlas) {
+        private Optional<BookRecipeDisplays.Display> find(Identifier id, Identifier atlas) {
             if (recipes == null) {
                 recipes = new HashMap<>();
                 runtime.getRecipeManager().createRecipeCategoryLookup().get()
@@ -70,9 +70,10 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
         private <T> void index(IRecipeCategory<T> category) {
             try {
                 runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).get().forEach(recipe -> {
-                    ResourceLocation id = category.getRegistryName(recipe);
+                    var registered = new RegisteredRecipe<>(category, recipe);
+                    Identifier id = category.getIdentifier(recipe);
                     if (id != null) {
-                        recipes.putIfAbsent(id, new RegisteredRecipe<>(category, recipe));
+                        recipes.putIfAbsent(id, registered);
                     }
                 });
             } catch (RuntimeException e) {
@@ -82,7 +83,7 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
     }
 
     private record RegisteredRecipe<T>(IRecipeCategory<T> category, T recipe) {
-        private Optional<BookRecipeDisplays.Display> createDisplay(IJeiRuntime runtime, ResourceLocation atlas) {
+        private Optional<BookRecipeDisplays.Display> createDisplay(IJeiRuntime runtime, Identifier atlas) {
             BookJeiTheme theme = new BookJeiTheme(runtime.getJeiHelpers().getGuiHelper(), atlas);
             return runtime.getRecipeManager().createRecipeLayoutDrawable(theme.style(category), recipe,
                             runtime.getJeiHelpers().getFocusFactory().getEmptyFocusGroup(),
@@ -122,17 +123,17 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
             int localX = interactive ? Mth.floor((mouseX - left) / scale) : -1;
             int localY = interactive ? Mth.floor((mouseY - y) / scale) : -1;
             layout.setPosition(0, 0);
-            graphics.pose().pushPose();
+            graphics.pose().pushMatrix();
             try {
-                graphics.pose().translate(left, y, 0);
-                graphics.pose().scale(scale, scale, 1f);
+                graphics.pose().translate(left, y);
+                graphics.pose().scale(scale, scale);
                 layout.drawRecipe(graphics, localX, localY);
             } finally {
-                graphics.pose().popPose();
+                graphics.pose().popMatrix();
             }
             if (interactive) {
-                layout.getRecipeSlotUnderMouse(localX, localY)
-                        .ifPresent(slot -> slot.drawTooltip(graphics, mouseX, mouseY));
+                layout.getSlotUnderMouse(localX, localY)
+                        .ifPresent(hit -> hit.slot().drawTooltip(graphics, mouseX, mouseY));
             }
         }
     }

@@ -4,13 +4,13 @@ import de.artemis.artemiscore.book.Book;
 import de.artemis.artemiscore.book.BookRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class BookClient {
     private BookClient() {
     }
 
-    public static void openBook(ResourceLocation bookId) {
+    public static void openBook(Identifier bookId) {
         Book book = BookRegistry.get(bookId).orElse(null);
         if (book == null) {
             Minecraft.getInstance().player.displayClientMessage(

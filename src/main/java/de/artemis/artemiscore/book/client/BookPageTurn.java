@@ -1,105 +1,117 @@
 package de.artemis.artemiscore.book.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.fabricmc.fabric.impl.client.rendering.GuiRendererExtensions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
-import org.joml.Matrix4f;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.util.Mth;
+import org.joml.Matrix3x2f;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 /** Captures the two spreads and maps their facing pages onto a sheet hinged at the spine. */
 final class BookPageTurn {
     private static final int SHEET_STRIPS = 24;
     private static final float CAMERA_DISTANCE = 820;
-
+    private final GuiRenderState captureState = new GuiRenderState();
+    private GuiRenderer captureRenderer;
     private TextureTarget outgoing;
     private TextureTarget incoming;
 
-    void capture(GuiGraphics graphics, Runnable drawOutgoing, Runnable drawIncoming) {
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-        graphics.flush();
+    void capture(Consumer<GuiGraphics> drawOutgoing, Consumer<GuiGraphics> drawIncoming) {
+        Minecraft minecraft = Minecraft.getInstance();
+        RenderTarget main = minecraft.getMainRenderTarget();
+        if (captureRenderer == null) {
+            var game = minecraft.gameRenderer;
+            captureRenderer = new GuiRenderer(captureState, minecraft.renderBuffers().bufferSource(),
+                    game.getSubmitNodeStorage(), game.getFeatureRenderDispatcher(),
+                    List.of());
+            // The off-screen renderer needs Fabric's renderer pool as well as the main HUD.
+            ((GuiRendererExtensions) captureRenderer).fabric_onReady(game.getSubmitNodeStorage());
+        }
+        if (outgoing == null || outgoing.width != main.width || outgoing.height != main.height) {
+            releaseTargets();
+            outgoing = new TextureTarget("Outgoing guidebook spread", main.width, main.height, true);
+            incoming = new TextureTarget("Incoming guidebook spread", main.width, main.height, true);
+        }
+        RenderSystem.backupProjectionMatrix();
         try {
-            if (outgoing == null || outgoing.width != main.width || outgoing.height != main.height) {
-                release();
-                outgoing = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
-                incoming = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
-            }
-            capture(graphics, outgoing, drawOutgoing);
-            capture(graphics, incoming, drawIncoming);
+            capture(minecraft, outgoing, drawOutgoing);
+            capture(minecraft, incoming, drawIncoming);
         } finally {
-            main.bindWrite(true);
+            minecraft.mainRenderTarget = main;
+            RenderSystem.restoreProjectionMatrix();
+            captureState.reset();
         }
     }
 
-    private static void capture(GuiGraphics graphics, TextureTarget target, Runnable draw) {
-        target.clear(Minecraft.ON_OSX);
-        target.bindWrite(true);
-        draw.run();
-        graphics.flush();
+    private void capture(Minecraft minecraft, TextureTarget target, Consumer<GuiGraphics> draw) {
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
+                target.getColorTexture(), 0, target.getDepthTexture(), 1);
+        minecraft.mainRenderTarget = target;
+        draw.accept(new GuiGraphics(minecraft, captureState, -1, -1));
+        captureRenderer.incrementFrameNumber();
+        captureRenderer.render(minecraft.gameRenderer.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
     }
 
     void draw(GuiGraphics graphics, int spine, int top, int bottom, int width, int direction, float progress) {
-        graphics.flush();
-        float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float guiScale = Minecraft.getInstance().getWindow().getGuiScale();
         float uScale = guiScale / outgoing.width;
         float vScale = guiScale / outgoing.height;
-        float stationaryEdge = spine - direction * width;
-        float revealedEdge = spine + direction * width;
-        Matrix4f pose = graphics.pose().last().pose();
-        RenderSystem.disableDepthTest();
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        try {
-            drawFlatPage(pose, outgoing, spine, stationaryEdge, top, bottom, uScale, vScale);
-            drawFlatPage(pose, incoming, spine, revealedEdge, top, bottom, uScale, vScale);
+        graphics.nextStratum();
+        drawFlatPage(graphics, outgoing, spine, spine - direction * width, top, bottom, uScale, vScale);
+        drawFlatPage(graphics, incoming, spine, spine + direction * width, top, bottom, uScale, vScale);
+        graphics.nextStratum();
 
-            float eased = progress * progress * (3 - 2 * progress);
-            double angle = Math.PI * eased;
-            boolean front = angle < Math.PI / 2;
-            RenderSystem.setShaderTexture(0, (front ? outgoing : incoming).getColorTextureId());
-            BufferBuilder mesh = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            float middleY = (top + bottom) / 2f;
-            float horizontal = direction * (float) Math.cos(angle);
-            float lift = (float) Math.sin(angle);
-            int textureDirection = front ? direction : -direction;
-            for (int strip = 0; strip < SHEET_STRIPS; strip++) {
-                float inner = width * strip / (float) SHEET_STRIPS;
-                float outer = width * (strip + 1) / (float) SHEET_STRIPS;
-                sheetVertex(mesh, pose, spine, middleY, inner, top, horizontal, lift, textureDirection, uScale, vScale, width);
-                sheetVertex(mesh, pose, spine, middleY, inner, bottom, horizontal, lift, textureDirection, uScale, vScale, width);
-                sheetVertex(mesh, pose, spine, middleY, outer, bottom, horizontal, lift, textureDirection, uScale, vScale, width);
-                sheetVertex(mesh, pose, spine, middleY, outer, top, horizontal, lift, textureDirection, uScale, vScale, width);
-            }
-            BufferUploader.drawWithShader(mesh.buildOrThrow());
-        } finally {
-            RenderSystem.disableBlend();
-            RenderSystem.enableCull();
-            RenderSystem.enableDepthTest();
+        float eased = progress * progress * (3 - 2 * progress);
+        double angle = Math.PI * eased;
+        boolean front = angle < Math.PI / 2;
+        float middleY = (top + bottom) / 2f;
+        float horizontal = direction * (float) Math.cos(angle);
+        float lift = (float) Math.sin(angle);
+        int textureDirection = front ? direction : -direction;
+        List<Vertex> mesh = new ArrayList<>(4 * SHEET_STRIPS);
+        for (int strip = 0; strip < SHEET_STRIPS; strip++) {
+            float inner = width * strip / (float) SHEET_STRIPS;
+            float outer = width * (strip + 1) / (float) SHEET_STRIPS;
+            // Match the GUI pipeline's front-face winding on either side of the spine.
+            float left = horizontal < 0 ? outer : inner;
+            float right = horizontal < 0 ? inner : outer;
+            mesh.add(sheetVertex(spine, middleY, left, top, horizontal, lift, textureDirection, uScale, vScale, width));
+            mesh.add(sheetVertex(spine, middleY, left, bottom, horizontal, lift, textureDirection, uScale, vScale, width));
+            mesh.add(sheetVertex(spine, middleY, right, bottom, horizontal, lift, textureDirection, uScale, vScale, width));
+            mesh.add(sheetVertex(spine, middleY, right, top, horizontal, lift, textureDirection, uScale, vScale, width));
         }
+        submit(graphics, front ? outgoing : incoming, mesh);
     }
 
-    private static void drawFlatPage(Matrix4f pose, TextureTarget texture, float spine, float edge, int top, int bottom,
-                                     float uScale, float vScale) {
-        RenderSystem.setShaderTexture(0, texture.getColorTextureId());
-        BufferBuilder mesh = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        vertex(mesh, pose, spine, top, 0, spine * uScale, 1 - top * vScale, 1);
-        vertex(mesh, pose, spine, bottom, 0, spine * uScale, 1 - bottom * vScale, 1);
-        vertex(mesh, pose, edge, bottom, 0, edge * uScale, 1 - bottom * vScale, 1);
-        vertex(mesh, pose, edge, top, 0, edge * uScale, 1 - top * vScale, 1);
-        BufferUploader.drawWithShader(mesh.buildOrThrow());
+    private static void drawFlatPage(GuiGraphics graphics, TextureTarget texture, float spine, float edge,
+                                     int top, int bottom, float uScale, float vScale) {
+        float left = Math.min(spine, edge);
+        float right = Math.max(spine, edge);
+        submit(graphics, texture, List.of(
+                new Vertex(left, top, left * uScale, 1 - top * vScale, 1),
+                new Vertex(left, bottom, left * uScale, 1 - bottom * vScale, 1),
+                new Vertex(right, bottom, right * uScale, 1 - bottom * vScale, 1),
+                new Vertex(right, top, right * uScale, 1 - top * vScale, 1)));
     }
 
-    private static void sheetVertex(BufferBuilder mesh, Matrix4f pose, int spine, float middleY, float distance, int y,
-                                    float horizontal, float lift, int textureDirection, float uScale, float vScale,
-                                    int width) {
+    private static Vertex sheetVertex(int spine, float middleY, float distance, int y, float horizontal, float lift,
+                                      int textureDirection, float uScale, float vScale, int width) {
         float position = distance / width;
         float bend = 32 * position * (1 - position);
         float depth = (distance + bend) * lift;
@@ -107,23 +119,60 @@ final class BookPageTurn {
         float x = spine + distance * horizontal * perspective;
         float projectedY = middleY + (y - middleY) * perspective;
         float shade = 1 - lift * (0.25f - 0.16f * position);
-        vertex(mesh, pose, x, projectedY, depth, (spine + textureDirection * distance) * uScale,
-                1 - y * vScale, shade);
+        return new Vertex(x, projectedY, (spine + textureDirection * distance) * uScale, 1 - y * vScale, shade);
     }
 
-    private static void vertex(BufferBuilder mesh, Matrix4f pose, float x, float y, float z, float u, float v,
-                               float shade) {
-        mesh.addVertex(pose, x, y, z).setUv(u, v).setColor(shade, shade, shade, 1);
+    private static void submit(GuiGraphics graphics, TextureTarget target, List<Vertex> vertices) {
+        float minX = Float.POSITIVE_INFINITY;
+        float minY = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float maxY = Float.NEGATIVE_INFINITY;
+        for (Vertex vertex : vertices) {
+            minX = Math.min(minX, vertex.x());
+            minY = Math.min(minY, vertex.y());
+            maxX = Math.max(maxX, vertex.x());
+            maxY = Math.max(maxY, vertex.y());
+        }
+        var pose = new Matrix3x2f(graphics.pose());
+        var bounds = new ScreenRectangle(Mth.floor(minX), Mth.floor(minY),
+                Math.max(1, Mth.ceil(maxX) - Mth.floor(minX)), Mth.ceil(maxY) - Mth.floor(minY)).transformMaxBounds(pose);
+        var texture = TextureSetup.singleTexture(target.getColorTextureView(),
+                RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+        graphics.guiRenderState.submitGuiElement(new PageMesh(pose, texture, List.copyOf(vertices), bounds));
     }
 
-    void close() {
-        if (outgoing != null) {
-            release();
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    private record Vertex(float x, float y, float u, float v, float shade) {}
+
+    private record PageMesh(Matrix3x2f pose, TextureSetup textureSetup, List<Vertex> vertices, ScreenRectangle bounds)
+            implements GuiElementRenderState {
+        @Override
+        public RenderPipeline pipeline() {
+            return RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
+        }
+
+        @Override
+        public ScreenRectangle scissorArea() {
+            return null;
+        }
+
+        @Override
+        public void buildVertices(VertexConsumer consumer) {
+            for (Vertex vertex : vertices) {
+                consumer.addVertexWith2DPose(pose, vertex.x(), vertex.y()).setUv(vertex.u(), vertex.v())
+                        .setColor(vertex.shade(), vertex.shade(), vertex.shade(), 1);
+            }
         }
     }
 
-    private void release() {
+    void close() {
+        releaseTargets();
+        if (captureRenderer != null) {
+            captureRenderer.close();
+            captureRenderer = null;
+        }
+    }
+
+    private void releaseTargets() {
         if (outgoing != null) {
             outgoing.destroyBuffers();
             incoming.destroyBuffers();
