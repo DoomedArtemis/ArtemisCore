@@ -46,7 +46,7 @@ public final class BookNetworking {
                 unlocked.add(advancement.id());
             }
             if (sendTitles) {
-                advancement.value().display().ifPresent(display -> titles.put(advancement.id(), display.getTitle()));
+                advancement.value().display().ifPresent(display -> titles.put(advancement.id(), display.title()));
             }
         }
         if (sendUnlocks) {

@@ -1,5 +1,6 @@
 package de.artemis.artemiscore.book.client;
 
+import net.fabricmc.fabric.api.recipe.v1.sync.SynchronizedRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.Registries;
@@ -9,7 +10,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
@@ -17,6 +17,8 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -40,10 +42,10 @@ public final class BookRecipeDisplays {
     private static final Map<Class<?>, BiFunction<Recipe<?>, Identifier, Display>> NATIVE = new HashMap<>();
     private static BiFunction<Identifier, Identifier, Optional<Display>> lookup = (id, atlas) -> Optional.empty();
 
-    private static RecipeMap recipes = RecipeMap.EMPTY;
+    private static @Nullable SynchronizedRecipes recipes;
     private static int revision;
 
-    public static void setRecipes(RecipeMap updated) {
+    public static void setRecipes(@Nullable SynchronizedRecipes updated) {
         recipes = updated;
         revision++;
     }
@@ -53,7 +55,8 @@ public final class BookRecipeDisplays {
     }
 
     static Optional<RecipeHolder<?>> recipe(Identifier id) {
-        return Optional.ofNullable(recipes.byKey(ResourceKey.create(Registries.RECIPE, id)));
+        return recipes == null ? Optional.empty()
+                : Optional.ofNullable(recipes.get(ResourceKey.create(Registries.RECIPE, id)));
     }
 
     record Grid(int columns, List<List<ItemStack>> ingredients, ItemStack result) {}

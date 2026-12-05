@@ -1,10 +1,10 @@
 package de.artemis.artemiscore.book.client;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.minecraft.client.Minecraft;
@@ -19,9 +19,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -145,7 +147,7 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     private static void submitShadow(ItemStackRenderState model, PoseStack pose, SubmitNodeCollector submits) {
         for (int i = 0; i < model.activeLayerCount; i++) {
             var layer = model.layers[i];
-            var shadowQuads = layer.prepareQuadList().stream().map(BookItemRenderer::shadowQuad).toList();
+            var shadowQuads = ItemQuads.split(layer.quads.all().stream().map(BookItemRenderer::shadowQuad).toList());
             pose.pushPose();
             layer.applyTransform(pose.last());
             submits.submitItem(pose, ItemDisplayContext.GUI, 15728880, OverlayTexture.NO_OVERLAY, 0,
@@ -156,9 +158,11 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
 
     private static BakedQuad shadowQuad(BakedQuad quad) {
         var material = quad.materialInfo();
+        boolean blocks = material.sprite().atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS);
         var translucent = new BakedQuad.MaterialInfo(material.sprite(), material.layer(),
-                RenderTypes.entityTranslucentCullItemTarget(material.sprite().atlasLocation()),
-                material.tintIndex(), material.shade(), material.lightEmission());
+                blocks ? Sheets.translucentBlockItemSheet() : Sheets.translucentItemSheet(),
+                material.itemGlintRenderType(), material.itemGlintSpecialRenderType(),
+                material.tintIndex(), material.shadeDirectionOverride(), material.lightEmission());
         return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                 quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
                 quad.direction(), translucent);

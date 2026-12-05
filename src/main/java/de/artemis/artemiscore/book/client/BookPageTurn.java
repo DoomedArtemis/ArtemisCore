@@ -1,11 +1,11 @@
 package de.artemis.artemiscore.book.client;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.impl.client.rendering.GuiRendererExtensions;
 import net.minecraft.client.Minecraft;
@@ -44,8 +44,9 @@ final class BookPageTurn {
         if (outgoing == null || outgoing.width != main.width || outgoing.height != main.height) {
             releaseTargets();
             GpuFormat format = main.getColorTexture().getFormat();
-            outgoing = new TextureTarget("Outgoing guidebook spread", main.width, main.height, true, format);
-            incoming = new TextureTarget("Incoming guidebook spread", main.width, main.height, true, format);
+            GpuFormat depthFormat = main.getDepthTexture().getFormat();
+            outgoing = new TextureTarget("Outgoing guidebook spread", main.width, main.height, format, depthFormat);
+            incoming = new TextureTarget("Incoming guidebook spread", main.width, main.height, format, depthFormat);
         }
         RenderSystem.backupProjectionMatrix();
         try {

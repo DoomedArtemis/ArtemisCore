@@ -17,7 +17,6 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.item.crafting.RecipeMap;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +33,7 @@ public final class ArtemisCoreClient implements ClientModInitializer {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
                 Identifier.fromNamespaceAndPath("artemiscore", "guidebooks"), new BookReloadListener());
         ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) ->
-                BookRecipeDisplays.setRecipes(RecipeMap.create(recipes.recipes())));
+                BookRecipeDisplays.setRecipes(recipes));
         ClientPlayNetworking.registerGlobalReceiver(UnlockSnapshotPayload.TYPE,
                 (payload, context) -> BookUnlocks.reset(payload.unlocked()));
         ClientPlayNetworking.registerGlobalReceiver(UnlockChangedPayload.TYPE,
@@ -45,7 +44,7 @@ public final class ArtemisCoreClient implements ClientModInitializer {
                 BookReloadListener.reloadWorldBooks(client.getResourceManager()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             BookRegistry.clear();
-            BookRecipeDisplays.setRecipes(RecipeMap.EMPTY);
+            BookRecipeDisplays.setRecipes(null);
             BookUnlocks.reset(List.of());
             BookUnlocks.setTitles(Map.of());
         });

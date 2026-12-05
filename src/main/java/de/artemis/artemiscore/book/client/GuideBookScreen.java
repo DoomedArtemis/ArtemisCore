@@ -1,5 +1,6 @@
 package de.artemis.artemiscore.book.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.artemis.artemiscore.book.Book;
 import de.artemis.artemiscore.book.BookCategory;
 import de.artemis.artemiscore.book.BookEntry;
@@ -1449,7 +1450,7 @@ public final class GuideBookScreen extends Screen {
         if (flipping) {
             return clickWidget(event, doubleClick);
         }
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             if (view == View.PAGE) {
                 int side = mouseX < left() + SPINE_X ? 0 : 1;
                 PageColumn column = columnAt(pageIndex * 2 + side);
@@ -1486,7 +1487,7 @@ public final class GuideBookScreen extends Screen {
         for (GuiEventListener widget : children()) {
             if (widget.mouseClicked(event, doubleClick)) {
                 setFocused(widget);
-                if (event.button() == 0) {
+                if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                     setDragging(true);
                 }
                 return true;

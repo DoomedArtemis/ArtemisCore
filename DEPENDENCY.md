@@ -1,6 +1,6 @@
 # Using Artemis Core in another mod
 
-For Fabric 26.2 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 25.
+For Fabric 26.3 development, check out Artemis Core beside your mod and run this from the Artemis Core checkout with `JAVA_HOME` pointing to JDK 25.
 
 ```powershell
 .\gradlew.bat publishMavenJavaPublicationToLocalDevelopmentRepository
@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'de.artemis.artemiscore:artemiscore:0.1-fabric-mc26.2'
+    implementation 'de.artemis.artemiscore:artemiscore:0.1-fabric-mc26.3'
 }
 ```
 
