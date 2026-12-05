@@ -28,7 +28,7 @@ repositories {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
 
@@ -55,10 +55,10 @@ loom {
     runs {
         client {
             source sourceSets.exampleBook
-            runDir 'run/fabric/client'
+            runDir "run/fabric/${minecraft_version}/client"
         }
         server {
-            runDir 'run/fabric/server'
+            runDir "run/fabric/${minecraft_version}/server"
             programArgs '--nogui'
         }
     }
@@ -70,9 +70,11 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
+    modLocalRuntime("com.terraformersmc:modmenu:${modmenu_version}") {
+        transitive = false
+    }
 
-    def jeiVersion = '19.25.0.322'
+    def jeiVersion = '15.20.0.112'
     modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}"
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jeiVersion}"
 }
@@ -83,11 +85,11 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('processResources', ProcessResources).configure {
     def metadata = [
-            mod_version       : mod_version,
-            minecraft_version : minecraft_version,
-            loader_version    : loader_version,
-            fabric_api_version: fabric_api_version,
-            modmenu_version   : modmenu_version
+            mod_version             : mod_version,
+            minecraft_version       : minecraft_version,
+            loader_version_range    : loader_version_range,
+            fabric_api_version_range: fabric_api_version_range,
+            modmenu_version         : modmenu_version
     ]
     exclude '.cache/**'
     inputs.properties metadata

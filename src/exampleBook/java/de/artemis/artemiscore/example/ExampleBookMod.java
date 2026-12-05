@@ -15,9 +15,9 @@ public final class ExampleBookMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "showcase");
+        var id = new ResourceLocation(MOD_ID, "showcase");
         var bookId = FabricLoader.getInstance().isModLoaded("floraexpansion")
-                ? id : ResourceLocation.fromNamespaceAndPath(MOD_ID, "fabric_showcase");
+                ? id : new ResourceLocation(MOD_ID, "fabric_showcase");
         var showcase = Registry.register(BuiltInRegistries.ITEM, id,
                 new GuideBookItem(bookId, new Item.Properties().stacksTo(1)));
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, FabricItemGroup.builder()

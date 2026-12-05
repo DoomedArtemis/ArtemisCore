@@ -7,6 +7,7 @@ import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -19,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class ArtemisCoreJeiPlugin implements IModPlugin {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("artemiscore", "guidebook");
+    private static final ResourceLocation ID = new ResourceLocation("artemiscore", "guidebook");
     private static final Logger LOGGER = LogUtils.getLogger();
 
     @Override
@@ -132,7 +133,7 @@ public final class ArtemisCoreJeiPlugin implements IModPlugin {
             }
             if (interactive) {
                 layout.getRecipeSlotUnderMouse(localX, localY)
-                        .ifPresent(slot -> slot.drawTooltip(graphics, mouseX, mouseY));
+                        .ifPresent(slot -> graphics.renderComponentTooltip(Minecraft.getInstance().font, slot.getTooltip(), mouseX, mouseY));
             }
         }
     }

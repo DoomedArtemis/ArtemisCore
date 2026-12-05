@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -28,7 +28,7 @@ final class BookItemBounds {
 
     record Offset(float x, float y) {}
 
-    private record ModelKey(BakedModel model, Item item, DataComponentPatch components, int count) {}
+    private record ModelKey(BakedModel model, Item item, CompoundTag tag, int count) {}
 
     private record SpriteMask(int width, int height, BitSet visible) {
         private SpriteMask(TextureAtlasSprite sprite) {
@@ -71,7 +71,7 @@ final class BookItemBounds {
     }
 
     static Offset offset(BakedModel model, ItemStack stack) {
-        ModelKey key = new ModelKey(model, stack.getItem(), stack.getComponentsPatch(), stack.getCount());
+        ModelKey key = new ModelKey(model, stack.getItem(), stack.getTag() == null ? null : stack.getTag().copy(), stack.getCount());
         Offset cached = OFFSETS.get(key);
         if (cached != null) {
             return cached;

@@ -25,12 +25,18 @@ public final class ArtemisCoreClient implements ClientModInitializer {
         });
 
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new BookReloadListener());
-        ClientPlayNetworking.registerGlobalReceiver(UnlockSnapshotPayload.TYPE,
-                (payload, context) -> BookUnlocks.reset(payload.unlocked()));
-        ClientPlayNetworking.registerGlobalReceiver(UnlockChangedPayload.TYPE,
-                (payload, context) -> BookUnlocks.set(payload.advancement(), payload.unlocked()));
-        ClientPlayNetworking.registerGlobalReceiver(AdvancementTitlesPayload.TYPE,
-                (payload, context) -> BookUnlocks.setTitles(payload.titles()));
+        ClientPlayNetworking.registerGlobalReceiver(UnlockSnapshotPayload.ID, (client, handler, buffer, sender) -> {
+            var payload = UnlockSnapshotPayload.decode(buffer);
+            client.execute(() -> BookUnlocks.reset(payload.unlocked()));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(UnlockChangedPayload.ID, (client, handler, buffer, sender) -> {
+            var payload = UnlockChangedPayload.decode(buffer);
+            client.execute(() -> BookUnlocks.set(payload.advancement(), payload.unlocked()));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(AdvancementTitlesPayload.ID, (client, handler, buffer, sender) -> {
+            var payload = AdvancementTitlesPayload.decode(buffer);
+            client.execute(() -> BookUnlocks.setTitles(payload.titles()));
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             BookUnlocks.reset(List.of());
             BookUnlocks.setTitles(Map.of());

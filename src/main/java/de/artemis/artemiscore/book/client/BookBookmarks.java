@@ -81,8 +81,8 @@ final class BookBookmarks {
     }
 
     private static void trimEmptyEnd(List<Bookmark> slots) {
-        while (!slots.isEmpty() && slots.getLast() == null) {
-            slots.removeLast();
+        while (!slots.isEmpty() && slots.get(slots.size() - 1) == null) {
+            slots.remove(slots.size() - 1);
         }
     }
 

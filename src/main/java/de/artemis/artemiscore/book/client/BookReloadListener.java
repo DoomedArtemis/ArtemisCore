@@ -19,7 +19,7 @@ public final class BookReloadListener extends SimplePreparableReloadListener<Map
         implements IdentifiableResourceReloadListener {
     @Override
     public ResourceLocation getFabricId() {
-        return ResourceLocation.fromNamespaceAndPath("artemiscore", "guidebooks");
+        return new ResourceLocation("artemiscore", "guidebooks");
     }
 
     @Override

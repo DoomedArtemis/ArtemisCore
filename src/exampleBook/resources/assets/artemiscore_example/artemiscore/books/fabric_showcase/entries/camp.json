@@ -29,7 +29,7 @@
     {
       "type": "artemiscore:link",
       "title": "Guidebook documentation",
-      "url": "https://github.com/DoomedArtemis/ArtemisCore/blob/1.21.1-fabric/GUIDEBOOK.md",
+      "url": "https://github.com/DoomedArtemis/ArtemisCore/blob/1.20.1-fabric/GUIDEBOOK.md",
       "link_text": "Read the guidebook documentation"
     }
   ]

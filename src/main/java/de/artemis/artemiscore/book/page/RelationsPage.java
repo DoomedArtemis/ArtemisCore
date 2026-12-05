@@ -15,7 +15,7 @@ public record RelationsPage(Optional<Component> title, List<ResourceLocation> en
         implements BookPage {
     public static RelationsPage parse(JsonObject json) {
         List<ResourceLocation> entries = new ArrayList<>();
-        json.getAsJsonArray("entries").forEach(e -> entries.add(ResourceLocation.parse(e.getAsString())));
+        json.getAsJsonArray("entries").forEach(e -> entries.add(new ResourceLocation(e.getAsString())));
         return new RelationsPage(BookText.resolveOptional(json, "title"), entries, BookText.resolveOptional(json, "text"));
     }
 }

@@ -1,7 +1,7 @@
 package de.artemis.artemiscore.mixin;
 
 import de.artemis.artemiscore.book.network.BookNetworking;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +16,7 @@ abstract class PlayerAdvancementsMixin {
     private ServerPlayer player;
 
     @Inject(method = {"award", "revoke"}, at = @At("RETURN"))
-    private void artemiscore$syncProgress(AdvancementHolder advancement, String criterion,
+    private void artemiscore$syncProgress(Advancement advancement, String criterion,
                                           CallbackInfoReturnable<Boolean> callback) {
         if (callback.getReturnValueZ()) {
             BookNetworking.syncAdvancement(player, advancement);

@@ -1,6 +1,6 @@
 # Guidebooks
 
-Artemis Core loads guidebooks from client resources on Minecraft 1.21.1 with Fabric. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
+Artemis Core loads guidebooks from client resources on Minecraft 1.20.1 with Fabric. Write the book in JSON, then register an item that opens it. A resource pack can edit or extend a book that a mod already registers.
 
 - [Open and use a book](#open-and-use-a-book)
 - [Create a book](#create-a-book)
@@ -23,7 +23,7 @@ Click the ribbon at the top of an entry page to pin it. Click a bookmark tab to 
 
 ### Try the example
 
-From the Artemis Core checkout, run `.\gradlew.bat runClient` on Windows or `./gradlew runClient` on macOS and Linux with JDK 21. The development run loads the Survival Field Guide. In a Creative world, find the book in the **Survival Field Guide** tab or use `/give @s artemiscore_example:showcase` with commands enabled. The example uses the core atlas and vanilla assets. [Example resources](src/exampleBook/resources/assets/artemiscore_example)
+From the Artemis Core checkout, run `.\gradlew.bat runClient` on Windows or `./gradlew runClient` on macOS and Linux with JDK 21 (the build uses a Java 17 toolchain). The development run loads the Survival Field Guide. In a Creative world, find the book in the **Survival Field Guide** tab or use `/give @s artemiscore_example:showcase` with commands enabled. The example uses the core atlas and vanilla assets. [Example resources](src/exampleBook/resources/assets/artemiscore_example)
 
 ## Create a book
 
@@ -39,7 +39,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 // Inside onInitialize(), using Mojang mappings
-var id = ResourceLocation.fromNamespaceAndPath("example", "field_guide");
+var id = new ResourceLocation("example", "field_guide");
 var fieldGuide = Registry.register(BuiltInRegistries.ITEM, id,
         new GuideBookItem(id, new Item.Properties().stacksTo(1)));
 ```

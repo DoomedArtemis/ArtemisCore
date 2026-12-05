@@ -1,14 +1,9 @@
 package de.artemis.artemiscore.book.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -19,16 +14,14 @@ import java.util.Map;
  * to defeat, so we can't read titles off the vanilla client-side advancement tree the way other
  * client-side code might. Sending them ourselves, unconditionally, sidesteps that gate.
  */
-public record AdvancementTitlesPayload(Map<ResourceLocation, Component> titles) implements CustomPacketPayload {
-    public static final Type<AdvancementTitlesPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath("artemiscore", "advancement_titles"));
-    public static final StreamCodec<ByteBuf, AdvancementTitlesPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC),
-            AdvancementTitlesPayload::titles,
-            AdvancementTitlesPayload::new);
+public record AdvancementTitlesPayload(Map<ResourceLocation, Component> titles) {
+    public static final ResourceLocation ID = new ResourceLocation("artemiscore", "advancement_titles");
 
-    @Override
-    public Type<AdvancementTitlesPayload> type() {
-        return TYPE;
+    void encode(FriendlyByteBuf buffer) {
+        buffer.writeMap(titles, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeComponent);
+    }
+
+    public static AdvancementTitlesPayload decode(FriendlyByteBuf buffer) {
+        return new AdvancementTitlesPayload(buffer.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readComponent));
     }
 }

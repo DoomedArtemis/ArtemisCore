@@ -65,7 +65,8 @@ final class BookPageTurn {
             double angle = Math.PI * eased;
             boolean front = angle < Math.PI / 2;
             RenderSystem.setShaderTexture(0, (front ? outgoing : incoming).getColorTextureId());
-            BufferBuilder mesh = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder mesh = Tesselator.getInstance().getBuilder();
+            mesh.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             float middleY = (top + bottom) / 2f;
             float horizontal = direction * (float) Math.cos(angle);
             float lift = (float) Math.sin(angle);
@@ -78,7 +79,7 @@ final class BookPageTurn {
                 sheetVertex(mesh, pose, spine, middleY, outer, bottom, horizontal, lift, textureDirection, uScale, vScale, width);
                 sheetVertex(mesh, pose, spine, middleY, outer, top, horizontal, lift, textureDirection, uScale, vScale, width);
             }
-            BufferUploader.drawWithShader(mesh.buildOrThrow());
+            BufferUploader.drawWithShader(mesh.end());
         } finally {
             RenderSystem.disableBlend();
             RenderSystem.enableCull();
@@ -89,12 +90,13 @@ final class BookPageTurn {
     private static void drawFlatPage(Matrix4f pose, TextureTarget texture, float spine, float edge, int top, int bottom,
                                      float uScale, float vScale) {
         RenderSystem.setShaderTexture(0, texture.getColorTextureId());
-        BufferBuilder mesh = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder mesh = Tesselator.getInstance().getBuilder();
+        mesh.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         vertex(mesh, pose, spine, top, 0, spine * uScale, 1 - top * vScale, 1);
         vertex(mesh, pose, spine, bottom, 0, spine * uScale, 1 - bottom * vScale, 1);
         vertex(mesh, pose, edge, bottom, 0, edge * uScale, 1 - bottom * vScale, 1);
         vertex(mesh, pose, edge, top, 0, edge * uScale, 1 - top * vScale, 1);
-        BufferUploader.drawWithShader(mesh.buildOrThrow());
+        BufferUploader.drawWithShader(mesh.end());
     }
 
     private static void sheetVertex(BufferBuilder mesh, Matrix4f pose, int spine, float middleY, float distance, int y,
@@ -113,7 +115,7 @@ final class BookPageTurn {
 
     private static void vertex(BufferBuilder mesh, Matrix4f pose, float x, float y, float z, float u, float v,
                                float shade) {
-        mesh.addVertex(pose, x, y, z).setUv(u, v).setColor(shade, shade, shade, 1);
+        mesh.vertex(pose, x, y, z).uv(u, v).color(shade, shade, shade, 1).endVertex();
     }
 
     void close() {

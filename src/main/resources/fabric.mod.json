@@ -24,10 +24,10 @@
   "accessWidener": "artemiscore.accesswidener",
   "mixins": ["artemiscore.mixins.json"],
   "depends": {
-    "fabricloader": ">=${loader_version}",
-    "fabric-api": ">=${fabric_api_version}",
+    "fabricloader": "${loader_version_range}",
+    "fabric-api": "${fabric_api_version_range}",
     "minecraft": "${minecraft_version}",
-    "java": ">=21"
+    "java": ">=17"
   },
   "suggests": {
     "jei": "*",

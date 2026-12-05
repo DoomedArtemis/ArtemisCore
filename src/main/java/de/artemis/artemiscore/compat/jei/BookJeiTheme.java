@@ -147,7 +147,8 @@ final class BookJeiTheme {
         private RecipeInkGraphics(GuiGraphics original, ResourceLocation atlas) {
             super(Minecraft.getInstance(), original.bufferSource());
             this.atlas = atlas;
-            pose().mulPose(original.pose().last().pose());
+            pose().last().pose().set(original.pose().last().pose());
+            pose().last().normal().set(original.pose().last().normal());
         }
 
         @Override

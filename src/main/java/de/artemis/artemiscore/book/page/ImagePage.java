@@ -15,9 +15,9 @@ public record ImagePage(Optional<Component> title, List<ResourceLocation> images
     public static ImagePage parse(JsonObject json) {
         List<ResourceLocation> images = new ArrayList<>();
         if (json.get("images").isJsonArray()) {
-            json.getAsJsonArray("images").forEach(e -> images.add(ResourceLocation.parse(e.getAsString())));
+            json.getAsJsonArray("images").forEach(e -> images.add(new ResourceLocation(e.getAsString())));
         } else {
-            images.add(ResourceLocation.parse(json.get("images").getAsString()));
+            images.add(new ResourceLocation(json.get("images").getAsString()));
         }
         return new ImagePage(BookText.resolveOptional(json, "title"), images, BookText.resolveOptional(json, "text"),
                 GsonHelper.getAsBoolean(json, "border", false));

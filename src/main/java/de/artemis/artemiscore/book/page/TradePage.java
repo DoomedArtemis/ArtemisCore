@@ -38,7 +38,7 @@ public record TradePage(Optional<Component> title, List<Offer> offers, Optional<
     }
 
     private static ItemStack parseStack(JsonObject json) {
-        ResourceLocation id = ResourceLocation.parse(GsonHelper.getAsString(json, "id"));
+        ResourceLocation id = new ResourceLocation(GsonHelper.getAsString(json, "id"));
         var item = BuiltInRegistries.ITEM.getOptional(id)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown trade item: " + id));
         int count = GsonHelper.getAsInt(json, "count", 1);

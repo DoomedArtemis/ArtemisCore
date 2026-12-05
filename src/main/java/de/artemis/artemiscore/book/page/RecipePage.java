@@ -17,9 +17,9 @@ import java.util.Optional;
 public record RecipePage(Optional<Component> title, ResourceLocation recipe, Optional<ResourceLocation> recipe2,
                           Optional<Component> text) implements BookPage {
     public static RecipePage parse(JsonObject json) {
-        ResourceLocation recipe = ResourceLocation.parse(GsonHelper.getAsString(json, "recipe"));
+        ResourceLocation recipe = new ResourceLocation(GsonHelper.getAsString(json, "recipe"));
         Optional<ResourceLocation> recipe2 = json.has("recipe2")
-                ? Optional.of(ResourceLocation.parse(json.get("recipe2").getAsString()))
+                ? Optional.of(new ResourceLocation(json.get("recipe2").getAsString()))
                 : Optional.empty();
         return new RecipePage(BookText.resolveOptional(json, "title"), recipe, recipe2, BookText.resolveOptional(json, "text"));
     }

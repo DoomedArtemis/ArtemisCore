@@ -2,17 +2,16 @@ package de.artemis.artemiscore.book;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.StringDecomposer;
 
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -33,8 +32,7 @@ public final class BookText {
         if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
             return MutableComponent.create(new BookString(element.getAsString()));
         }
-        return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, element)
-                .getOrThrow(error -> new IllegalArgumentException("Invalid text component: " + error));
+        return Objects.requireNonNull(Component.Serializer.fromJson(element), "Empty text component");
     }
 
     public static Optional<Component> resolveOptional(JsonObject json, String key) {

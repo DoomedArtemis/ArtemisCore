@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,7 +41,7 @@ public final class BookRecipeDisplays {
     static Optional<Display> find(ResourceLocation id, ResourceLocation atlas) {
         var level = Minecraft.getInstance().level;
         if (level != null) {
-            Recipe<?> recipe = level.getRecipeManager().byKey(id).map(RecipeHolder::value).orElse(null);
+            Recipe<?> recipe = level.getRecipeManager().byKey(id).orElse(null);
             if (recipe != null) {
                 var provider = NATIVE.get(recipe.getClass());
                 if (provider != null) {
