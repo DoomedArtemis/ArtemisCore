@@ -1,0 +1,22 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.composter",
+  "category": "artemiscore_example:farming",
+  "icon": "minecraft:composter",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.composter.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.composter.1.text",
+      "recipe": "minecraft:composter"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.composter.2.title",
+      "entries": [
+        "artemiscore_example:bone_meal",
+        "artemiscore_example:bread"
+      ]
+    }
+  ]
+}

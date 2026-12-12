@@ -17,7 +17,7 @@ body:
     attributes:
       label: Minecraft Version
       description: Which Minecraft version are you using?
-      placeholder: "Example: 26.3"
+      placeholder: "Example: 26.4"
     validations:
       required: true
 
@@ -35,7 +35,7 @@ body:
     attributes:
       label: Mod Loader
       description: Which mod loader and version are you using?
-      placeholder: "Example: NeoForge 26.3.0.99"
+      placeholder: "Example: NeoForge 26.4.0.16-beta"
     validations:
       required: true
 

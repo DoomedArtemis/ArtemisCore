@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -126,7 +126,7 @@ final class BookTheme {
 
     void draw(GuiGraphicsExtractor graphics, Sprite sprite, int x, int y, int width, int height) {
         if (width > 0 && height > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, x, y, sprite.u, sprite.v, width, height, sprite.width, sprite.height,
+            graphics.blit(GuiPipeline.TEXTURED, atlas, x, y, sprite.u, sprite.v, width, height, sprite.width, sprite.height,
                     BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
         }
     }
@@ -134,6 +134,6 @@ final class BookTheme {
     void drawBookmarkTab(GuiGraphicsExtractor graphics, int color, boolean highlighted, boolean bottom, int length) {
         int u = (color + (highlighted ? 4 : 0)) * BookmarkButton.TAB_WIDTH;
         int v = bottom ? 328 + BookmarkButton.TAB_HEIGHT - length : 288;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, 0, 0, u, v, BookmarkButton.TAB_WIDTH, length, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, atlas, 0, 0, u, v, BookmarkButton.TAB_WIDTH, length, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
     }
 }

@@ -96,7 +96,7 @@ final class BookmarkButton extends AbstractButton {
     }
 
     private float revealAt(long now) {
-        float progress = Mth.clamp((now - slideStarted) / (float) SLIDE_DURATION_MS, 0, 1);
+        float progress = Math.clamp((now - slideStarted) / (float) SLIDE_DURATION_MS, 0, 1);
         float eased = progress * progress * (3 - 2 * progress);
         return Mth.lerp(eased, fromReveal, targetReveal);
     }
@@ -126,14 +126,14 @@ final class BookmarkButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
         if (icon == null) {
             drawPin(graphics, x, y, isHovered() && active);
             return;
         }
-        boolean highlighted = isHoveredOrFocused();
+        boolean highlighted = isHighlighted();
         float reveal = revealAt(Util.getMillis());
         if (reveal <= 0) {
             return;

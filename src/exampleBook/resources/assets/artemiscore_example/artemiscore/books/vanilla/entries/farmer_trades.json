@@ -1,0 +1,70 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.farmer_trades",
+  "category": "artemiscore_example:trading",
+  "icon": "minecraft:emerald",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.vanilla.entry.farmer_trades.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.farmer_trades.1.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:wheat",
+            "count": 20
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:potato",
+            "count": 26
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.vanilla.entry.farmer_trades.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.farmer_trades.2.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "minecraft:bread",
+            "count": 6
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "result": {
+            "id": "minecraft:apple",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.farmer_trades.3.title",
+      "entries": [
+        "artemiscore_example:bread",
+        "artemiscore_example:librarian_trades"
+      ]
+    }
+  ]
+}

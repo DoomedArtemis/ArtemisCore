@@ -1,7 +1,6 @@
 package de.artemis.artemiscore.book.client;
 
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -14,7 +13,7 @@ import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.gui.PictureInPictureRendererRegistration;
@@ -153,8 +152,8 @@ final class BookPageTurn {
     private record PageMesh(Matrix3x2f pose, TextureSetup textureSetup, List<Vertex> vertices, ScreenRectangle bounds)
             implements GuiElementRenderState {
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA;
         }
 
         @Override

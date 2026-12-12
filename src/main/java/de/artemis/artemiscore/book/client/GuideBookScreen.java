@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -472,7 +472,7 @@ public final class GuideBookScreen extends Screen {
         entry = selected;
         recipeDisplays.clear();
         columns = layoutEntry(selected);
-        pageIndex = Mth.clamp(index, 0, spreadCount() - 1);
+        pageIndex = Math.clamp(index, 0, spreadCount() - 1);
         updateControlVisibility();
     }
 
@@ -535,7 +535,7 @@ public final class GuideBookScreen extends Screen {
 
     private void playPageTurnSound() {
         if (this.minecraft != null) {
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
         }
     }
 
@@ -597,11 +597,11 @@ public final class GuideBookScreen extends Screen {
             case ENTRIES -> 0;
             case PAGE -> spreadCount();
         };
-        nextCorner.visible = index + 1 < pageCount;
-        prevCorner.visible = pageCount > 0 && index > 0;
+        nextCorner.setVisible(index + 1 < pageCount);
+        prevCorner.setVisible(pageCount > 0 && index > 0);
         nextCorner.active = !flipping;
         prevCorner.active = !flipping;
-        backTab.visible = view != View.CATEGORIES;
+        backTab.setVisible(view != View.CATEGORIES);
         backTab.active = !flipping;
         boolean showSearch = view == View.CATEGORIES && isContentsIntro();
         searchBox.active = showSearch && !flipping;
@@ -634,9 +634,9 @@ public final class GuideBookScreen extends Screen {
         BookBookmarks.Bookmark bookmark = currentBookmark(side);
         boolean pinned = bookmark != null && bookmarks.contains(bookmark);
         boolean available = BookBookmarks.firstEmptySlot(bookmarks, BOOKMARK_CAPACITY) >= 0;
-        button.visible = bookmark != null && (pinned || available);
-        button.active = button.visible && !flipping;
-        if (button.visible) {
+        button.setVisible(bookmark != null && (pinned || available));
+        button.active = button.isVisible() && !flipping;
+        if (button.isVisible()) {
             button.setPinned(pinned, Component.translatable(
                     pinned ? "book.artemiscore.unpin_page" : "book.artemiscore.pin_page", bookmark.page() + 1));
         }
@@ -702,7 +702,7 @@ public final class GuideBookScreen extends Screen {
         Map<BookBookmarks.Bookmark, BookmarkButton> previousButtons = new HashMap<>(bookmarkButtons);
         bookmarkButtons.clear();
         int firstX = left() + (BOOK_WIDTH - BOOKMARKS_PER_ROW * BOOKMARK_SPACING) / 2;
-        int tabHeight = Mth.clamp(top() + HEAD_Y - 1, BookmarkButton.MIN_TAB_HEIGHT, BookmarkButton.TAB_HEIGHT);
+        int tabHeight = Math.clamp(top() + HEAD_Y - 1, BookmarkButton.MIN_TAB_HEIGHT, BookmarkButton.TAB_HEIGHT);
         int topY = Math.max(0, top() - tabHeight + 5);
         int bottomY = Math.min(height - tabHeight, top() + COVER_BOTTOM - 5);
         for (int i = 0; i < Math.min(BOOKMARK_CAPACITY, bookmarks.size()); i++) {
@@ -744,11 +744,14 @@ public final class GuideBookScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         this.extractTransparentBackground(graphics);
-        closeTab.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        backTab.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        homeTab.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        closeTab.extractRenderState(graphics);
+        backTab.extractRenderState(graphics);
+        homeTab.extractRenderState(graphics);
         renderBookmarkTabs(graphics, mouseX, mouseY, partialTick, true);
         drawBookAtlas(graphics, left(), top());
         renderBookmarkTabs(graphics, mouseX, mouseY, partialTick, false);
@@ -756,7 +759,7 @@ public final class GuideBookScreen extends Screen {
 
     private void renderBookmarkTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, boolean behindCover) {
         for (BookmarkButton tab : retiringBookmarkTabs) {
-            renderBookmarkTab(graphics, tab, -1, -1, partialTick, behindCover);
+            graphics.extractWithoutMouse(() -> renderBookmarkTab(graphics, tab, -1, -1, partialTick, behindCover));
         }
         for (BookmarkButton tab : bookmarkButtons.values()) {
             renderBookmarkTab(graphics, tab, mouseX, mouseY, partialTick, behindCover);
@@ -776,7 +779,7 @@ public final class GuideBookScreen extends Screen {
             graphics.enableScissor(0, bottom ? coverBottom : 0, width, bottom ? height : coverTop);
         }
         try {
-            tab.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            tab.extractRenderState(graphics);
         } finally {
             if (behindCover) {
                 graphics.disableScissor();
@@ -785,11 +788,14 @@ public final class GuideBookScreen extends Screen {
     }
 
     private void drawBookAtlas(GuiGraphicsExtractor graphics, int left, int top) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, book.texture(), left, top, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, book.texture(), left, top, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         if (homeRequested && !flipping) {
             homeRequested = false;
             goHome();
@@ -816,7 +822,7 @@ public final class GuideBookScreen extends Screen {
             flipping = false;
             updateControlVisibility();
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         if (flipping) {
             pageTurn.draw(graphics, left + SPINE_X, top + PAGE_TOP, top + PAGE_BOTTOM, SPINE_X - PAGE_LEFT,
                     flipDirection, elapsed / (float) FLIP_DURATION_MS);
@@ -843,7 +849,7 @@ public final class GuideBookScreen extends Screen {
                     coverHeaderRule(graphics, left + RIGHT_TEXT_X, top);
                 }
                 if (intro) {
-                    searchBox.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                    searchBox.extractRenderState(graphics);
                     drawWrappedWithLinks(graphics, book.landingText(), left + LEFT_TEXT_X,
                             top + CONTENT_TOP + BELOW_SEARCH, mouseX, mouseY, interactive);
                 } else {
@@ -868,16 +874,16 @@ public final class GuideBookScreen extends Screen {
             }
             case PAGE -> {
                 drawPageContent(graphics, left, top, mouseX, mouseY, pageIndex, interactive);
-                leftPin.extractRenderState(graphics, mouseX, mouseY, partialTick);
-                rightPin.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                leftPin.extractRenderState(graphics);
+                rightPin.extractRenderState(graphics);
             }
         }
-        prevCorner.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        nextCorner.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        prevCorner.extractRenderState(graphics);
+        nextCorner.extractRenderState(graphics);
     }
 
     private void drawLeftHead(GuiGraphicsExtractor graphics, Component text, int left, int top) {
-        int width = view == View.PAGE && leftPin.visible ? TEXT_WIDTH - BookmarkButton.PIN_SIZE - 4 : TEXT_WIDTH;
+        int width = view == View.PAGE && leftPin.isVisible() ? TEXT_WIDTH - BookmarkButton.PIN_SIZE - 4 : TEXT_WIDTH;
         BookTheme.drawText(graphics, this.font, BookEntryListWidget.fit(this.font, text, width),
                 left + LEFT_TEXT_X, top + HEAD_Y, theme.color(HEADING));
     }
@@ -896,7 +902,7 @@ public final class GuideBookScreen extends Screen {
     }
 
     private void drawRightHead(GuiGraphicsExtractor graphics, Component text, int left, int top, int color) {
-        int width = view == View.PAGE && rightPin.visible ? TEXT_WIDTH - BookmarkButton.PIN_SIZE - 4 : TEXT_WIDTH;
+        int width = view == View.PAGE && rightPin.isVisible() ? TEXT_WIDTH - BookmarkButton.PIN_SIZE - 4 : TEXT_WIDTH;
         Component fitted = BookEntryListWidget.fit(this.font, text, width);
         BookTheme.drawText(graphics, this.font, fitted, left + RIGHT_TEXT_X + TEXT_WIDTH - this.font.width(fitted), top + HEAD_Y, color);
     }
@@ -1378,7 +1384,7 @@ public final class GuideBookScreen extends Screen {
     }
 
     private void blitAtlas(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int width, int height) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, book.texture(), x, y, u, v, width, height, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, book.texture(), x, y, u, v, width, height, BookButton.ATLAS_SIZE, BookButton.ATLAS_SIZE);
     }
 
     @Nullable

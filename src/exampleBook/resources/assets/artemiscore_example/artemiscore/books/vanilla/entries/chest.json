@@ -1,0 +1,22 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.chest",
+  "category": "artemiscore_example:basics",
+  "icon": "minecraft:chest",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.chest.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.chest.1.text",
+      "recipe": "minecraft:chest"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.chest.2.title",
+      "entries": [
+        "artemiscore_example:crafting_table",
+        "artemiscore_example:torch"
+      ]
+    }
+  ]
+}

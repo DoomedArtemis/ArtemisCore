@@ -5,7 +5,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -92,9 +92,9 @@ public final class BookButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         boolean hot = active && isHovered();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, atlas, getX() + spriteOffsetX + (hot ? hoverShiftX : 0), getY(),
+        graphics.blit(GuiPipeline.TEXTURED, atlas, getX() + spriteOffsetX + (hot ? hoverShiftX : 0), getY(),
                 hot ? hoverU : u, v, spriteWidth, spriteHeight, ATLAS_SIZE, ATLAS_SIZE);
     }
 }

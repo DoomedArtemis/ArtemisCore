@@ -1,0 +1,27 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.bone_meal",
+  "category": "artemiscore_example:farming",
+  "icon": "minecraft:bone_meal",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.bone_meal.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.bone_meal.1.text",
+      "recipe": "minecraft:bone_meal"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.vanilla.entry.bone_meal.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.bone_meal.2.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.bone_meal.3.title",
+      "entries": [
+        "artemiscore_example:bread",
+        "artemiscore_example:composter"
+      ]
+    }
+  ]
+}

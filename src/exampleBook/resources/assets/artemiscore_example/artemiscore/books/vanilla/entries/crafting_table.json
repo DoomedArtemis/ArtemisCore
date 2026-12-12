@@ -1,0 +1,28 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.crafting_table",
+  "category": "artemiscore_example:basics",
+  "icon": "minecraft:crafting_table",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.crafting_table.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.crafting_table.1.text",
+      "recipe": "minecraft:crafting_table"
+    },
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.vanilla.entry.crafting_table.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.crafting_table.2.text"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.crafting_table.3.title",
+      "entries": [
+        "artemiscore_example:furnace",
+        "artemiscore_example:wooden_pickaxe",
+        "artemiscore_example:chest"
+      ]
+    }
+  ]
+}

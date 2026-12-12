@@ -1,0 +1,49 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.librarian_trades",
+  "category": "artemiscore_example:trading",
+  "icon": "minecraft:lectern",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.librarian_trades.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.librarian_trades.1.text",
+      "recipe": "minecraft:lectern"
+    },
+    {
+      "type": "artemiscore:trade",
+      "title": "book.artemiscore_example.vanilla.entry.librarian_trades.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.librarian_trades.2.text",
+      "offers": [
+        {
+          "cost": {
+            "id": "minecraft:paper",
+            "count": 24
+          },
+          "result": {
+            "id": "minecraft:emerald",
+            "count": 1
+          }
+        },
+        {
+          "cost": {
+            "id": "minecraft:emerald",
+            "count": 9
+          },
+          "result": {
+            "id": "minecraft:bookshelf",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.librarian_trades.3.title",
+      "entries": [
+        "artemiscore_example:farmer_trades",
+        "artemiscore_example:crafting_table"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.furnace",
+  "category": "artemiscore_example:basics",
+  "icon": "minecraft:furnace",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.furnace.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.furnace.1.text",
+      "recipe": "minecraft:furnace"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.vanilla.entry.furnace.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.furnace.2.text",
+      "item": "minecraft:coal"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.furnace.3.title",
+      "entries": [
+        "artemiscore_example:crafting_table",
+        "artemiscore_example:campfire",
+        "artemiscore_example:iron_tools"
+      ]
+    }
+  ]
+}

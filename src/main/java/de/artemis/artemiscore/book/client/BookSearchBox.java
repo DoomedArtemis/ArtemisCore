@@ -51,7 +51,7 @@ final class BookSearchBox extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int x = getX() - LEFT_INSET;
         int y = getY() - TEXT_TOP;
         int right = getX() + getWidth() + RIGHT_INSET;
@@ -96,7 +96,7 @@ final class BookSearchBox extends EditBox {
             }
         }
 
-        int selection = Mth.clamp(highlightPos - displayPos, 0, visible.length());
+        int selection = Math.clamp(highlightPos - displayPos, 0, visible.length());
         if (selection != cursor) {
             int end = textX + font.width(visible.substring(0, selection)) - 1;
             int edge = textX + getWidth();

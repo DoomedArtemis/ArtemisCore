@@ -6,7 +6,7 @@ license = "MIT"
 modId = "artemiscore_example"
 version = "1.0.0"
 displayName = "Artemis Core Example Book"
-description = "Flora Expansion field guide for the Artemis Core development client."
+description = "Example guidebooks for the Artemis Core development client."
 
 [[dependencies.artemiscore_example]]
 modId = "artemiscore"
@@ -17,7 +17,7 @@ side = "BOTH"
 
 [[dependencies.artemiscore_example]]
 modId = "floraexpansion"
-type = "required"
+type = "optional"
 versionRange = "[0.5,)"
 ordering = "AFTER"
 side = "BOTH"

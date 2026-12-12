@@ -1,0 +1,22 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.torch",
+  "category": "artemiscore_example:mining",
+  "icon": "minecraft:torch",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.torch.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.torch.1.text",
+      "recipe": "minecraft:torch"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.torch.2.title",
+      "entries": [
+        "artemiscore_example:wooden_pickaxe",
+        "artemiscore_example:furnace"
+      ]
+    }
+  ]
+}

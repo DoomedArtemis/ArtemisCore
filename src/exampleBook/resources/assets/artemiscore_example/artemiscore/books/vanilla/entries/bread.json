@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.bread",
+  "category": "artemiscore_example:farming",
+  "icon": "minecraft:bread",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.bread.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.bread.1.text",
+      "recipe": "minecraft:bread"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.vanilla.entry.bread.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.bread.2.text",
+      "item": "minecraft:wheat"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.bread.3.title",
+      "entries": [
+        "artemiscore_example:bone_meal",
+        "artemiscore_example:composter",
+        "artemiscore_example:farmer_trades"
+      ]
+    }
+  ]
+}

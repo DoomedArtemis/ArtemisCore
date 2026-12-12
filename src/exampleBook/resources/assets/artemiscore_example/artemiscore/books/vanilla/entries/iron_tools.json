@@ -1,0 +1,35 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.iron_tools",
+  "category": "artemiscore_example:mining",
+  "icon": "minecraft:iron_pickaxe",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.iron_tools.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.iron_tools.1.text",
+      "recipe": "minecraft:iron_pickaxe"
+    },
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.iron_tools.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.iron_tools.2.text",
+      "recipe": "minecraft:diamond_pickaxe"
+    },
+    {
+      "type": "artemiscore:spotlight",
+      "title": "book.artemiscore_example.vanilla.entry.iron_tools.3.title",
+      "text": "book.artemiscore_example.vanilla.entry.iron_tools.3.text",
+      "item": "minecraft:diamond"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.iron_tools.4.title",
+      "entries": [
+        "artemiscore_example:wooden_pickaxe",
+        "artemiscore_example:furnace",
+        "artemiscore_example:torch"
+      ]
+    }
+  ]
+}

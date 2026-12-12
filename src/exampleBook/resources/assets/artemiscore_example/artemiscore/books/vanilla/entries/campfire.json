@@ -1,0 +1,22 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.campfire",
+  "category": "artemiscore_example:basics",
+  "icon": "minecraft:campfire",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "artemiscore:recipe",
+      "title": "book.artemiscore_example.vanilla.entry.campfire.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.campfire.1.text",
+      "recipe": "minecraft:campfire"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.campfire.2.title",
+      "entries": [
+        "artemiscore_example:furnace",
+        "artemiscore_example:bread"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "book.artemiscore_example.vanilla.entry.wiki",
+  "category": "artemiscore_example:reference",
+  "icon": "minecraft:writable_book",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "artemiscore:text",
+      "title": "book.artemiscore_example.vanilla.entry.wiki.1.title",
+      "text": "book.artemiscore_example.vanilla.entry.wiki.1.text"
+    },
+    {
+      "type": "artemiscore:link",
+      "title": "book.artemiscore_example.vanilla.entry.wiki.2.title",
+      "text": "book.artemiscore_example.vanilla.entry.wiki.2.text",
+      "link_text": "book.artemiscore_example.vanilla.entry.wiki.2.link_text",
+      "url": "https://minecraft.wiki/"
+    },
+    {
+      "type": "artemiscore:relations",
+      "title": "book.artemiscore_example.vanilla.entry.wiki.3.title",
+      "entries": [
+        "artemiscore_example:crafting_table",
+        "artemiscore_example:bread",
+        "artemiscore_example:farmer_trades"
+      ]
+    }
+  ]
+}
