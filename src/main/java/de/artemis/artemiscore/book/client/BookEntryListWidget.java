@@ -192,7 +192,7 @@ public final class BookEntryListWidget {
         Component ellipsis = Component.literal("...").withStyle(text.getStyle());
         FormattedText trimmed = font.substrByWidth(BookText.formatLegacyCodes(text), maxWidth - font.width(ellipsis));
         MutableComponent fitted = Component.empty();
-        trimmed.visit((style, part) -> {
+        trimmed.visitUnbounded((style, part) -> {
             fitted.append(Component.literal(part).withStyle(style));
             return Optional.empty();
         }, Style.EMPTY);
@@ -223,7 +223,7 @@ public final class BookEntryListWidget {
 
     public boolean mouseScrolled(double scrollY) {
         int maxScroll = Math.max(0, totalHeight() - height);
-        scroll = Mth.clamp(scroll - (int) (scrollY * (compact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT)), 0, maxScroll);
+        scroll = Math.clamp(scroll - (int) (scrollY * (compact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT)), 0, maxScroll);
         return true;
     }
 

@@ -1,6 +1,5 @@
 package de.artemis.artemiscore.compat.jei;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import de.artemis.artemiscore.book.client.BookRecipeArt;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -11,7 +10,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import java.lang.reflect.InvocationHandler;
@@ -146,14 +145,15 @@ final class BookJeiTheme {
         private final Identifier atlas;
 
         private RecipeInkGraphics(GuiGraphicsExtractor original, Identifier atlas) {
-            super(Minecraft.getInstance(), original.pose(), original.guiRenderState, original.mouseX, original.mouseY);
+            super(Minecraft.getInstance(), original.guiRenderState, original.mouseX, original.mouseY);
+            pose().set(original.pose());
             this.scissorStack = original.scissorStack;
             this.atlas = atlas;
         }
 
         @Override
-        public void fill(RenderPipeline type, int x1, int y1, int x2, int y2, int color) {
-            if (type == RenderPipelines.GUI && color == 0xFF8B8B8B) {
+        public void fill(GuiPipeline type, int x1, int y1, int x2, int y2, int color) {
+            if (type == GuiPipeline.DEFAULT && color == 0xFF8B8B8B) {
                 BookRecipeArt.processInk(this, atlas, x1, y1, x2, y2);
             } else {
                 super.fill(type, x1, y1, x2, y2, color);

@@ -17,7 +17,7 @@ body:
     attributes:
       label: Minecraft Version
       description: Which Minecraft version are you using?
-      placeholder: "Example: 26.3"
+      placeholder: "Example: 26.4"
     validations:
       required: true
 

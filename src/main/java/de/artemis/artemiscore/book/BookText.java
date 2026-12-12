@@ -105,12 +105,12 @@ public final class BookText {
      * Visiting the component here lets Minecraft resolve translations in the active language.
      */
     public static Component formatLegacyCodes(Component text) {
-        if (text.visit(part -> part.indexOf(FORMAT_PREFIX) >= 0 ? Optional.of(true) : Optional.empty()).isEmpty()) {
+        if (text.visitUnbounded(part -> part.indexOf(FORMAT_PREFIX) >= 0 ? Optional.of(true) : Optional.empty()).isEmpty()) {
             return text;
         }
 
         MutableComponent result = Component.empty();
-        text.visit((baseStyle, part) -> {
+        text.visitUnbounded((baseStyle, part) -> {
             Style style = baseStyle;
             int start = 0;
             for (int code = part.indexOf(FORMAT_PREFIX); code >= 0; code = part.indexOf(FORMAT_PREFIX, start)) {
@@ -144,15 +144,15 @@ public final class BookText {
         }
 
         @Override
-        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> visitor, Style style) {
+        public <T> Optional<T> visitUnbounded(FormattedText.StyledContentConsumer<T> visitor, Style style) {
             String text = Language.getInstance().getOrDefault(getKey());
-            return BookMacros.hasMacros(text) ? BookMacros.expandText(text).visit(visitor, style) : super.visit(visitor, style);
+            return BookMacros.hasMacros(text) ? BookMacros.expandText(text).visitUnbounded(visitor, style) : super.visitUnbounded(visitor, style);
         }
 
         @Override
-        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> visitor) {
+        public <T> Optional<T> visitUnbounded(FormattedText.ContentConsumer<T> visitor) {
             String text = Language.getInstance().getOrDefault(getKey());
-            return BookMacros.hasMacros(text) ? BookMacros.expandText(text).visit(visitor) : super.visit(visitor);
+            return BookMacros.hasMacros(text) ? BookMacros.expandText(text).visitUnbounded(visitor) : super.visitUnbounded(visitor);
         }
     }
 }

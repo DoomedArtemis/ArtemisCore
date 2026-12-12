@@ -15,7 +15,7 @@ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -171,7 +171,7 @@ public final class BookItemRenderer extends PictureInPictureRenderer<BookItemRen
     @Override
     protected void blitTexture(State state, GuiRenderState gui) {
         var texture = TextureSetup.singleTexture(textureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-        gui.addBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, texture,
+        gui.addBlitToCurrentLayer(new BlitRenderState(GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA, texture,
                 state.pose(), state.x0(), state.y0(), state.x1(), state.y1(), 0, 1, 1, 0,
                 ARGB.scaleRGB(BookTheme.lightColor(state.tint()), ARGB.alpha(state.tint())), state.scissorArea(), null));
     }

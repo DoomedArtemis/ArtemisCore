@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
@@ -62,7 +62,7 @@ final class BookTextures {
         int drawHeight = Math.round(size[1] * scale);
         int x = boxX + (boxWidth - drawWidth) / 2;
         int y = boxY + (boxHeight - drawHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, 0, 0, drawWidth, drawHeight, drawWidth, drawHeight);
+        graphics.blit(GuiPipeline.TEXTURED, location, x, y, 0, 0, drawWidth, drawHeight, drawWidth, drawHeight);
     }
 
     /** Keeps the original scale and centers the visible part of a texture-backed item icon. */
@@ -80,7 +80,7 @@ final class BookTextures {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(boxX + (size - drawWidth) / 2f, boxY + (size - drawHeight) / 2f);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, location, 0, 0, bounds.left(), bounds.top(), drawWidth, drawHeight, width, height,
+            graphics.blit(GuiPipeline.TEXTURED, location, 0, 0, bounds.left(), bounds.top(), drawWidth, drawHeight, width, height,
                     bounds.width(), bounds.height(), tint);
         } finally {
             graphics.pose().popMatrix();
